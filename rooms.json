@@ -17,13 +17,12 @@
   {
     "id": "operacion-trineo",
     "titulo": "Operación Trineo",
-    "descripcion": "Krampus.exe ha hackeado el Polo Norte: la lista de niños buenos está corrupta, la cinta de regalos está en bucle infinito y el trineo, bloqueado. Reparad los talleres y salvad la Navidad.",
+    "descripcion": "Krampus.exe ha hackeado el Polo Norte: el Odoo de Papá Noel está patas arriba, la cinta de regalos está en bucle infinito y los elfos-hilo se han quedado bloqueados. Reparad los talleres y haced que despegue el trineo.",
     "emoji": "🛷",
     "modulos": [
-      "Programación",
-      "Lenguajes de Marcas",
-      "Sistemas",
-      "Ciberseguridad"
+      "SGE",
+      "PSP",
+      "Programación"
     ],
     "duracion": "45 min",
     "fecha": "2026-12-16",
