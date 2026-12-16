@@ -4,6 +4,225 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Escape Rooms DAM</title>
+<meta name="description" content="Escape rooms en HTML y JavaScript para los alumnos de DAM.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔐</text></svg>">
+<style>
+:root{--bg:#05070d;--panel:rgba(15,23,42,.72);--line:#1e293b;--txt:#e2e8f0;--mut:#94a3b8;--acc:#22d3ee;--acc2:#a3e635;--hot:#f43f5e;--mono:ui-monospace,"Cascadia Code","Fira Code",Consolas,monospace}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;overflow-x:hidden}
+#rain{position:fixed;inset:0;z-index:0;opacity:.22;pointer-events:none}
+body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:1;background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px),radial-gradient(ellipse at top,rgba(34,211,238,.10),transparent 60%),radial-gradient(ellipse at bottom right,rgba(163,230,53,.07),transparent 55%)}
+.wrap{position:relative;z-index:2;max-width:1150px;margin:0 auto;padding:0 22px}
+
+/* HERO */
+header{padding:84px 0 40px;text-align:center}
+.tag{display:inline-flex;gap:8px;align-items:center;font:600 12px var(--mono);letter-spacing:2px;text-transform:uppercase;color:var(--acc2);border:1px solid rgba(163,230,53,.35);background:rgba(163,230,53,.06);padding:6px 14px;border-radius:999px}
+.tag i{width:8px;height:8px;border-radius:50%;background:var(--acc2);box-shadow:0 0 10px var(--acc2);animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.3}}
+h1{margin:22px 0 0;font-size:clamp(42px,8vw,86px);line-height:1;letter-spacing:-2px;font-weight:900}
+.glitch{position:relative;display:inline-block;color:#fff}
+.glitch:before,.glitch:after{content:attr(data-t);position:absolute;inset:0;overflow:hidden;opacity:0;pointer-events:none}
+.glitch:before{color:var(--acc);clip-path:inset(0 0 55% 0);animation:g1 3.2s infinite linear}
+.glitch:after{color:var(--hot);clip-path:inset(55% 0 0 0);animation:g2 2.7s infinite linear}
+@keyframes g1{0%,89%,96%,100%{opacity:0;transform:translate(0)}90%,92%{opacity:1;transform:translate(-5px,-2px)}93%,95%{opacity:1;transform:translate(4px,1px)}}
+@keyframes g2{0%,86%,93%,100%{opacity:0;transform:translate(0)}87%,89%{opacity:1;transform:translate(5px,2px)}90%,92%{opacity:1;transform:translate(-4px,-1px)}}
+h1 .dam{background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.typed{margin:22px auto 0;font:16px var(--mono);color:var(--mut);min-height:24px}
+.typed b{color:var(--acc);font-weight:500}
+.caret{display:inline-block;width:9px;height:18px;background:var(--acc);vertical-align:-3px;margin-left:2px;animation:pulse 1s steps(1) infinite}
+.cta{margin-top:34px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.btn{font:700 15px inherit;font-family:inherit;border:0;border-radius:12px;padding:14px 22px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px;transition:transform .15s,box-shadow .2s,background .2s}
+.btn.pri{background:linear-gradient(90deg,var(--acc),#38bdf8);color:#041018;box-shadow:0 0 0 rgba(34,211,238,0)}
+.btn.pri:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(34,211,238,.35)}
+.btn.sec{background:rgba(255,255,255,.05);color:var(--txt);border:1px solid var(--line)}
+.btn.sec:hover{background:rgba(255,255,255,.1);transform:translateY(-2px)}
+
+/* STATS */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;max-width:640px;margin:46px auto 0}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;backdrop-filter:blur(6px)}
+.stat b{display:block;font:800 30px var(--mono);color:#fff}
+.stat span{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:1px}
+
+/* TOOLBAR */
+section{padding:46px 0}
+.sh{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.sh h2{margin:0;font-size:28px;letter-spacing:-.5px}
+.sh h2 small{display:block;font:500 12px var(--mono);color:var(--acc);letter-spacing:2px;text-transform:uppercase;margin-bottom:6px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.search{position:relative}
+.search input{background:var(--panel);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:10px 12px 10px 34px;font:14px var(--mono);width:220px;outline:none;transition:border .2s}
+.search input:focus{border-color:var(--acc)}
+.search:before{content:"⌕";position:absolute;left:12px;top:50%;transform:translateY(-52%);color:var(--mut);font-size:17px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+.chip{background:transparent;border:1px solid var(--line);color:var(--mut);border-radius:999px;padding:6px 14px;font:13px inherit;font-family:inherit;cursor:pointer;transition:all .15s}
+.chip:hover{color:var(--txt);border-color:#334155}
+.chip.on{background:var(--acc);color:#041018;border-color:var(--acc);font-weight:700}
+
+/* CARDS */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:22px}
+.card{position:relative;display:flex;flex-direction:column;text-decoration:none;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden;backdrop-filter:blur(8px);transition:transform .25s,border-color .25s,box-shadow .25s;transform-style:preserve-3d;opacity:0;animation:in .5s forwards}
+@keyframes in{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.card:hover{border-color:rgba(34,211,238,.6);box-shadow:0 20px 50px -20px rgba(34,211,238,.45)}
+.cover{height:150px;position:relative;display:flex;align-items:center;justify-content:center;font-size:72px;overflow:hidden;background:linear-gradient(135deg,var(--c1),var(--c2))}
+.cover:before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.08) 1px,transparent 1px);background-size:22px 22px;mask-image:linear-gradient(to bottom,#000,transparent)}
+.cover .em{position:relative;filter:drop-shadow(0 8px 18px rgba(0,0,0,.45));transition:transform .3s}
+.card:hover .cover .em{transform:scale(1.12) rotate(-6deg)}
+.badge{position:absolute;top:12px;left:12px;font:700 11px var(--mono);letter-spacing:1px;padding:4px 9px;border-radius:6px;background:var(--hot);color:#fff;box-shadow:0 0 18px rgba(244,63,94,.6)}
+.diff{position:absolute;top:12px;right:12px;font:600 11px var(--mono);padding:4px 9px;border-radius:6px;background:rgba(0,0,0,.45);color:#fff;display:flex;gap:3px;align-items:center}
+.diff i{width:6px;height:10px;border-radius:2px;background:rgba(255,255,255,.25)}
+.diff i.f{background:var(--acc2)}
+.body{padding:20px;display:flex;flex-direction:column;gap:12px;flex:1}
+.body h3{margin:0;font-size:20px;letter-spacing:-.3px}
+.body p{margin:0;color:var(--mut);font-size:14px;line-height:1.55;flex:1}
+.meta{display:flex;gap:14px;flex-wrap:wrap;font:12px var(--mono);color:#cbd5e1}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tags span{font-size:11px;padding:3px 9px;border-radius:999px;background:rgba(34,211,238,.08);border:1px solid rgba(34,211,238,.25);color:#a5f3fc}
+.play{margin-top:4px;display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line);font-weight:700;transition:background .2s,color .2s}
+.card:hover .play{background:var(--acc);color:#041018;border-color:var(--acc)}
+.play span{font-family:var(--mono);transition:transform .2s}
+.card:hover .play span{transform:translateX(4px)}
+.empty{grid-column:1/-1;text-align:center;color:var(--mut);padding:50px;border:1px dashed var(--line);border-radius:18px;font-family:var(--mono)}
+.soon{border-style:dashed;background:transparent;align-items:center;justify-content:center;text-align:center;padding:30px;min-height:300px;color:var(--mut);cursor:default}
+.soon:hover{box-shadow:none;border-color:#334155}
+.soon .q{font-size:56px;opacity:.5;animation:float 3s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-8px)}}
+.soon b{display:block;color:var(--txt);margin:10px 0 4px;font-size:17px}
+
+/* HOW */
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;counter-reset:s}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;position:relative;counter-increment:s}
+.step:before{content:"0" counter(s);position:absolute;top:16px;right:18px;font:800 34px var(--mono);color:rgba(255,255,255,.06)}
+.step .ic{font-size:30px}
+.step h4{margin:12px 0 6px;font-size:17px}
+.step p{margin:0;color:var(--mut);font-size:14px;line-height:1.5}
+.rules{margin-top:18px;display:flex;flex-wrap:wrap;gap:10px}
+.rules div{font:13px var(--mono);color:#cbd5e1;background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:10px;padding:9px 13px}
+.rules b{color:var(--acc2)}
+
+footer{position:relative;z-index:2;text-align:center;color:#475569;font:12px var(--mono);padding:30px 20px 44px;border-top:1px solid var(--line);margin-top:30px}
+footer a{color:var(--mut)}
+
+@media (max-width:560px){.stats{grid-template-columns:1fr 1fr 1fr;gap:8px}.stat b{font-size:22px}.search input{width:100%}.tools,.search{width:100%}header{padding-top:56px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}#rain{display:none}.card{opacity:1}}
+</style>
+</head>
+<body>
+<canvas id="rain"></canvas>
+
+<div class="wrap">
+<header>
+  <span class="tag"><i></i> Sistema comprometido</span>
+  <h1><span class="glitch" data-t="ESCAPE ROOMS">ESCAPE ROOMS</span><br><span class="dam">DAM</span></h1>
+  <div class="typed"><span id="typed"></span><span class="caret"></span></div>
+  <div class="cta">
+    <a class="btn pri" href="#salas">▶ Ver salas</a>
+    <button class="btn sec" id="random">🎲 Sala aleatoria</button>
+  </div>
+  <div class="stats">
+    <div class="stat"><b id="sN">0</b><span>Salas</span></div>
+    <div class="stat"><b id="sM">0</b><span>Minutos de reto</span></div>
+    <div class="stat"><b id="sMod">0</b><span>Módulos</span></div>
+  </div>
+</header>
+
+<section id="salas">
+  <div class="sh">
+    <h2><small>// elige tu misión</small>Salas disponibles</h2>
+    <div class="tools"><label class="search"><input id="q" type="search" placeholder="buscar sala..." aria-label="Buscar sala"></label></div>
+  </div>
+  <div class="chips" id="chips"></div>
+  <div class="grid" id="list"><p class="empty">Cargando salas...</p></div>
+</section>
+
+<section id="como">
+  <div class="sh"><h2><small>// protocolo</small>Cómo se juega</h2></div>
+  <div class="steps">
+    <div class="step"><div class="ic">👥</div><h4>Formad equipo</h4><p>Grupos de 2 a 4 personas. Escribid el nombre del equipo al empezar: aparecerá en vuestro código final.</p></div>
+    <div class="step"><div class="ic">🔍</div><h4>Investigad</h4><p>Explorad todo, leed con atención y usad lo que sabéis de programación, sistemas y redes para abrir cada candado.</p></div>
+    <div class="step"><div class="ic">⏱️</div><h4>Vencer al reloj</h4><p>Cada sala tiene un tiempo límite. Las pistas ayudan, pero suman minutos a vuestro tiempo final.</p></div>
+    <div class="step"><div class="ic">🏆</div><h4>Entregad el código</h4><p>Al escapar recibiréis un código único. Entregadlo al profe para que valide vuestro tiempo.</p></div>
+  </div>
+  <div class="rules">
+    <div><b>✓</b> El progreso se guarda si recargáis</div>
+    <div><b>✓</b> Funciona en cualquier navegador</div>
+    <div><b>✗</b> Copiar el código de otro equipo no sirve</div>
+  </div>
+</section>
+</div>
+
+<footer>
+  <div>Desarrollo de Aplicaciones Multiplataforma · <span id="yr"></span></div>
+  <div style="margin-top:6px">&gt; exit 0 <span style="color:#334155">— hecho con HTML, CSS y JS. Sin trampas. Bueno, casi.</span></div>
+</footer>
+
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+$('#yr').textContent=new Date().getFullYear();
+
+/* ---- lluvia de código ---- */
+(()=>{if(reduce)return;const c=$('#rain'),x=c.getContext('2d');const ch='01{}<>/;=()[]#$&*ABCDEFあいうえお'.split('');let W,H,cols,y;
+  const fit=()=>{W=c.width=innerWidth;H=c.height=innerHeight;cols=Math.floor(W/18);y=Array.from({length:cols},()=>Math.random()*-H/18)};fit();addEventListener('resize',fit);
+  let last=0;(function f(t){requestAnimationFrame(f);if(t-last<55)return;last=t;x.fillStyle='rgba(5,7,13,.18)';x.fillRect(0,0,W,H);x.font='15px monospace';
+    for(let i=0;i<cols;i++){x.fillStyle=Math.random()<.04?'#e2e8f0':(i%3?'#22d3ee':'#a3e635');x.fillText(ch[Math.random()*ch.length|0],i*18,y[i]*18);if(y[i]*18>H&&Math.random()>.975)y[i]=0;y[i]++}})(0)})();
+
+/* ---- texto que se escribe ---- */
+(()=>{const lines=['Cada sala es un reto. Cada reto, una lección.','Encontrad las pistas. Abrid los candados. Escapad.','<b>$</b> ./iniciar_mision.sh --equipo=vosotros'];let li=0,ci=0,del=false;const el=$('#typed');
+  if(reduce){el.innerHTML=lines[0];return}
+  (function t(){const L=lines[li];const plain=L.replace(/<[^>]+>/g,'');
+    if(!del){ci++;el.innerHTML=ci>=plain.length?L:esc(plain.slice(0,ci));if(ci>=plain.length){del=true;return setTimeout(t,2200)}}
+    else{ci--;el.textContent=plain.slice(0,ci);if(ci<=0){del=false;li=(li+1)%lines.length}}
+    setTimeout(t,del?22:45)})()})();
+
+/* ---- contador animado ---- */
+function count(el,n){if(reduce){el.textContent=n;return}let i=0;const st=Math.max(1,Math.ceil(n/30));const iv=setInterval(()=>{i=Math.min(n,i+st);el.textContent=i;if(i>=n)clearInterval(iv)},30)}
+
+/* ---- salas ---- */
+const PAL=[['#0e7490','#1e1b4b'],['#7c2d12','#3b0764'],['#14532d','#082f49'],['#831843','#1e3a8a'],['#713f12','#134e4a'],['#4c1d95','#0f172a']];
+const DIFF={'fácil':1,'facil':1,'media':2,'medio':2,'difícil':3,'dificil':3};
+let ROOMS=[],filter='Todas';
+fetch('rooms.json',{cache:'no-store'}).then(r=>r.json()).then(r=>{
+  ROOMS=r.map((x,i)=>({...x,_i:i}));
+  const mods=[...new Set(ROOMS.flatMap(x=>x.modulos||[]))];
+  count($('#sN'),ROOMS.length);count($('#sM'),ROOMS.reduce((a,x)=>a+(parseInt(x.duracion)||0),0));count($('#sMod'),mods.length);
+  $('#chips').innerHTML=['Todas',...mods].map(m=>`<button class="chip${m==='Todas'?' on':''}" data-m="${esc(m)}">${esc(m)}</button>`).join('');
+  $('#chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;filter=b.dataset.m;document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===b));render()};
+  render();
+}).catch(()=>{$('#list').innerHTML='<p class="empty">ERROR 404: no se pudo cargar la lista de salas. ¿Será cosa de Glitchy?</p>'});
+$('#q').oninput=render;
+
+function render(){
+  const q=$('#q').value.trim().toLowerCase();
+  const newest=ROOMS.reduce((a,x)=>(x.fecha||'')>(a?.fecha||'')?x:a,null);
+  const list=ROOMS.filter(r=>(filter==='Todas'||(r.modulos||[]).includes(filter))&&(!q||[r.titulo,r.descripcion,...(r.modulos||[])].join(' ').toLowerCase().includes(q)));
+  if(!list.length){$('#list').innerHTML='<p class="empty">&gt; 0 resultados. Prueba con otra búsqueda.</p>';return}
+  const cards=list.map((r,k)=>{const [c1,c2]=r.colores||PAL[r._i%PAL.length];const d=DIFF[(r.dificultad||'').toLowerCase()]||0;
+    return `<a class="card" href="${esc(r.id)}/" style="--c1:${esc(c1)};--c2:${esc(c2)};animation-delay:${k*80}ms">
+      <div class="cover"><span class="em">${esc(r.emoji||'🔐')}</span>${r===newest&&ROOMS.length>0?'<span class="badge">NUEVA</span>':''}
+      ${d?`<span class="diff">${esc(r.dificultad)} ${[1,2,3].map(n=>`<i class="${n<=d?'f':''}"></i>`).join('')}</span>`:''}</div>
+      <div class="body"><h3>${esc(r.titulo)}</h3><p>${esc(r.descripcion)}</p>
+      <div class="meta">${r.duracion?`<span>⏱ ${esc(r.duracion)}</span>`:''}${r.jugadores?`<span>👥 ${esc(r.jugadores)}</span>`:''}</div>
+      <div class="tags">${(r.modulos||[]).map(m=>`<span>${esc(m)}</span>`).join('')}</div>
+      <div class="play">Entrar en la sala <span>→</span></div></div></a>`}).join('');
+  const soon=(filter==='Todas'&&!q)?'<div class="card soon" style="animation-delay:'+list.length*80+'ms"><div class="q">❓</div><b>Próxima sala</b>Cargando... 47%<br><span style="font-family:var(--mono);font-size:12px">[█████░░░░░]</span></div>':'';
+  $('#list').innerHTML=cards+soon;
+  if(!reduce)document.querySelectorAll('a.card').forEach(c=>{
+    c.onmousemove=e=>{const b=c.getBoundingClientRect(),px=(e.clientX-b.left)/b.width-.5,py=(e.clientY-b.top)/b.height-.5;c.style.transform=`perspective(800px) rotateY(${px*7}deg) rotateX(${-py*7}deg) translateY(-4px)`};
+    c.onmouseleave=()=>c.style.transform=''});
+}
+$('#random').onclick=()=>{if(!ROOMS.length)return;const r=ROOMS[Math.random()*ROOMS.length|0];location.href=r.id+'/'};
+</script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Escape Rooms DAM</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#0f172a;color:#e2e8f0;min-height:100vh}
