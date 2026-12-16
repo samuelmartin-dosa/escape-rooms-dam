@@ -4,8 +4,14 @@
     "titulo": "Atrapados en el PC del profe",
     "descripcion": "Un virus llamado Glitchy ha secuestrado el ordenador del profe. Explorad el escritorio retro, usad el terminal, el Buscaminas y Paint, abrid los tres candados del antivirus y mandad a Glitchy a la papelera.",
     "emoji": "🖥️",
-    "modulos": ["Ciberseguridad", "Sistemas", "Programación"],
+    "modulos": [
+      "Ciberseguridad",
+      "Sistemas",
+      "Programación"
+    ],
     "duracion": "45 min",
-    "fecha": "2026-12"
+    "fecha": "2026-12",
+    "dificultad": "Media",
+    "jugadores": "2-4"
   }
 ]
