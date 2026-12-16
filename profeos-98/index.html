@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ProfeOS 98 — Escape Room DAM</title>
+<style>
+:root{--teal:#008080;--gray:#c0c0c0;--dark:#808080;--navy:#000080}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;font-family:Tahoma,"MS Sans Serif",Verdana,sans-serif;font-size:13px;user-select:none;background:#000}
+.bevel{background:var(--gray);box-shadow:inset -1px -1px #0a0a0a,inset 1px 1px #fff,inset -2px -2px var(--dark),inset 2px 2px #dfdfdf}
+.sunken{background:#fff;box-shadow:inset -1px -1px #fff,inset 1px 1px #0a0a0a,inset -2px -2px #dfdfdf,inset 2px 2px var(--dark)}
+.sunken2{box-shadow:inset -1px -1px #fff,inset 1px 1px #0a0a0a,inset -2px -2px #dfdfdf,inset 2px 2px var(--dark)}
+button.b98{background:var(--gray);border:none;padding:5px 14px;font:inherit;color:#000;cursor:pointer;min-width:70px;box-shadow:inset -1px -1px #0a0a0a,inset 1px 1px #fff,inset -2px -2px var(--dark),inset 2px 2px #dfdfdf}
+button.b98:active,button.b98.sel{box-shadow:inset -1px -1px #fff,inset 1px 1px #0a0a0a,inset -2px -2px #dfdfdf,inset 2px 2px var(--dark);padding:6px 13px 4px 15px}
+button.b98.sm{min-width:0;padding:3px 8px}
+button.b98:focus{outline:1px dotted #000;outline-offset:-5px}
+input.i98{font:inherit;padding:4px 5px;border:none;background:#fff;box-shadow:inset -1px -1px #fff,inset 1px 1px #0a0a0a,inset -2px -2px #dfdfdf,inset 2px 2px var(--dark);outline:none}
+input.i98:disabled{background:#e8e8e8}
+
+/* ---------- BOOT ---------- */
+#boot{position:fixed;inset:0;background:#000;color:#bbb;font-family:"Courier New",monospace;font-size:15px;padding:28px;z-index:9000}
+#bios div{white-space:pre}
+#login{position:fixed;inset:0;background:var(--teal);display:none;align-items:center;justify-content:center;z-index:9001}
+.logo{font-size:30px;font-weight:bold;font-style:italic;letter-spacing:1px}
+.logo b{color:#c00}.logo i{color:#080}.logo u{color:#00c;text-decoration:none}.logo s{color:#c90;text-decoration:none}
+.story{background:#fff;padding:12px;margin:10px 0;line-height:1.45;max-height:42vh;overflow:auto}
+.story p{margin:0 0 8px}
+.rules{font-size:12px;color:#333;margin:6px 0 12px;padding-left:18px}
+.lrow{display:flex;gap:8px;align-items:center}
+.lrow input{flex:1}
+
+/* ---------- DESKTOP ---------- */
+#desk{position:fixed;inset:0 0 34px 0;background:var(--teal);display:none;overflow:hidden}
+#desk:before{content:"ProfeOS 98";position:absolute;right:30px;top:20px;font-size:54px;font-weight:bold;font-style:italic;color:rgba(255,255,255,.07)}
+#icons{position:absolute;top:8px;left:6px;bottom:8px;display:flex;flex-direction:column;flex-wrap:wrap;gap:4px;align-content:flex-start}
+.icon{width:86px;text-align:center;color:#fff;padding:4px 2px;cursor:default;position:relative}
+.icon .ico{font-size:34px;line-height:42px;height:42px;filter:drop-shadow(1px 1px 0 rgba(0,0,0,.35))}
+.icon span{display:inline-block;margin-top:2px;padding:1px 3px;font-size:12px;text-shadow:1px 1px 0 #000;line-height:1.2}
+.icon.sel span{background:var(--navy);outline:1px dotted #fff;text-shadow:none}
+.icon .badge{position:absolute;top:2px;right:16px;background:#c00;color:#fff;font-size:10px;border-radius:8px;padding:0 5px;font-weight:bold}
+.gicon{position:absolute;z-index:4500;transition:left .17s ease-out,top .17s ease-out;width:86px}
+.gicon svg{width:44px;height:44px}
+.gicon.frozen{transition:none;cursor:grab}
+.gicon.frozen svg{filter:saturate(0) sepia(1) hue-rotate(160deg) saturate(3) brightness(1.15)}
+.gicon.frozen:after{content:"❄️";position:absolute;top:-4px;right:14px;font-size:20px}
+.gicon.dragging{cursor:grabbing;opacity:.85}
+
+/* ---------- WINDOWS ---------- */
+.win{position:absolute;padding:3px;display:flex;flex-direction:column;min-width:220px;max-width:96vw;max-height:calc(100vh - 44px)}
+.tbar{background:linear-gradient(90deg,#000080,#1084d0);color:#fff;font-weight:bold;padding:3px 3px 3px 6px;display:flex;align-items:center;justify-content:space-between;cursor:move;touch-action:none;gap:8px}
+.tbar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.win.inactive .tbar{background:linear-gradient(90deg,#808080,#b5b5b5);color:#ddd}
+.xbtn{width:20px;height:18px;border:none;font:bold 11px Tahoma;line-height:10px;padding:0;cursor:pointer;background:var(--gray);flex:none;box-shadow:inset -1px -1px #0a0a0a,inset 1px 1px #fff,inset -2px -2px var(--dark),inset 2px 2px #dfdfdf}
+.wbody{flex:1;overflow:auto;padding:10px;margin-top:3px;user-select:text}
+.wbody.plain{background:#fff;box-shadow:inset -1px -1px #fff,inset 1px 1px #0a0a0a,inset -2px -2px #dfdfdf,inset 2px 2px var(--dark)}
+.wbody pre{margin:0;white-space:pre-wrap;font-family:"Courier New",monospace;font-size:14px;line-height:1.4}
+.shake{animation:shake .45s}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
+
+/* ---------- TASKBAR ---------- */
+#taskbar{position:fixed;left:0;right:0;bottom:0;height:34px;display:none;align-items:center;gap:4px;padding:3px 3px 2px;z-index:5000}
+#startbtn{font-weight:bold;min-width:0;padding:4px 8px}
+#tasks{flex:1;display:flex;gap:3px;overflow:hidden}
+.task{max-width:170px;min-width:0;flex:0 1 170px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hintbtn{min-width:0;padding:4px 10px;font-weight:bold}
+#tray{height:26px;display:flex;align-items:center;gap:10px;padding:0 10px;background:var(--gray)}
+#timer{font-weight:bold;font-family:"Courier New",monospace;font-size:15px}
+#timer.low{color:#c00;animation:blink 1s steps(2) infinite}
+#timer.over{color:#c00}
+#mute{cursor:pointer}
+@keyframes blink{50%{opacity:.35}}
+
+#startmenu{position:fixed;bottom:33px;left:2px;width:250px;display:none;z-index:6000;padding:3px}
+#startmenu.open{display:flex}
+#startmenu .side{background:linear-gradient(0deg,#000080,#1084d0);color:#fff;writing-mode:vertical-rl;transform:rotate(180deg);font-weight:bold;padding:8px 4px;font-size:17px;letter-spacing:1px}
+#startmenu .items{flex:1}
+#startmenu .item{padding:7px 10px;cursor:pointer;display:flex;gap:10px;align-items:center}
+#startmenu .item:hover{background:var(--navy);color:#fff}
+#startmenu hr{border:none;border-top:1px solid var(--dark);border-bottom:1px solid #fff;margin:3px 2px}
+
+/* ---------- GLITCHY ---------- */
+#glitchy{position:fixed;right:18px;bottom:44px;z-index:7000;cursor:pointer;display:none;animation:bob 2.2s ease-in-out infinite;width:78px;height:78px}
+#glitchy svg{width:78px;height:78px;filter:drop-shadow(2px 3px 0 rgba(0,0,0,.35))}
+#glitchy.angry{animation:angry .15s linear 6}
+#glitchy.poof{animation:poof .8s forwards}
+@keyframes bob{50%{transform:translateY(-8px)}}
+@keyframes angry{0%{transform:translateX(-3px) rotate(-5deg)}50%{transform:translateX(3px) rotate(5deg)}}
+@keyframes poof{to{transform:scale(2.2) rotate(40deg);opacity:0}}
+#bubble{position:fixed;right:104px;bottom:96px;max-width:320px;background:#ffffe1;border:1px solid #000;padding:10px 12px;border-radius:10px;z-index:7001;display:none;font-size:14px;line-height:1.35;box-shadow:3px 3px 0 rgba(0,0,0,.3)}
+#bubble:after{content:"";position:absolute;right:-12px;bottom:14px;border:7px solid transparent;border-left:12px solid #ffffe1;filter:drop-shadow(1px 0 0 #000)}
+#bubble b{color:#070}
+
+body.glitch #desk{animation:glitch .35s steps(3) 2}
+@keyframes glitch{0%{filter:hue-rotate(90deg) contrast(1.6);transform:translate(4px,-3px) skewX(3deg)}50%{filter:hue-rotate(220deg) invert(.15);transform:translate(-5px,2px)}100%{filter:none;transform:none}}
+
+/* ---------- APPS ---------- */
+.term{background:#000 !important;color:#c0c0c0;font-family:"Courier New",monospace;font-size:14px;padding:8px !important;cursor:text}
+.tout div{white-space:pre-wrap;word-break:break-word;min-height:1em}
+.tline{display:flex}.tprompt{white-space:pre;color:#5f5}
+.tin{flex:1;background:transparent;border:none;outline:none;color:#fff;font:inherit;padding:0}
+.tok{color:#5f5}.terr{color:#f66}.tdim{color:#888}.tg{color:#ff5}.tc{color:#5ff}
+
+.mail{display:grid;grid-template-columns:220px 1fr;gap:6px;height:100%}
+.mlist{background:#fff;overflow:auto}
+.mitem{padding:6px 8px;border-bottom:1px solid #ddd;cursor:pointer}
+.mitem:hover{background:#eef}
+.mitem.sel{background:var(--navy);color:#fff}
+.mitem .f{font-weight:bold;font-size:12px}.mitem .s{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mitem.unread .s:before{content:"● ";color:#c00}
+.mview{background:#fff;padding:10px;overflow:auto}
+.mview h3{margin:0 0 4px;font-size:15px}.mview .meta{color:#555;font-size:12px;margin-bottom:10px;border-bottom:1px solid #ccc;padding-bottom:6px}
+.mview pre{white-space:pre-wrap;font-family:inherit;font-size:13px;line-height:1.5;margin:0}
+.attach{display:inline-block;margin-top:12px;padding:6px 10px;background:#ffe;border:1px dashed #c00;cursor:pointer;color:#c00;font-weight:bold}
+
+.folder{display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start;background:#fff;min-height:100%;padding:6px}
+.fitem{width:96px;text-align:center;padding:6px 2px;cursor:default;font-size:12px;word-break:break-word}
+.fitem .ico{font-size:32px}.fitem.sel{background:#cde}
+.fitem svg{width:36px;height:36px}
+.ftip{font-size:12px;color:#444;margin-top:6px}
+
+.ms-wrap{display:inline-block;padding:6px}
+.mshead{display:flex;justify-content:space-between;align-items:center;padding:5px 6px;margin-bottom:6px}
+.lcd{background:#000;color:#f00;font:bold 20px "Courier New",monospace;padding:0 4px;min-width:46px;text-align:center}
+.face{font-size:18px;min-width:0 !important;padding:2px 6px !important}
+.ms{display:grid;grid-template-columns:repeat(8,26px);padding:3px}
+.cell{width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:14px;cursor:pointer;background:var(--gray);box-shadow:inset -2px -2px var(--dark),inset 2px 2px #fff}
+.cell.open{box-shadow:inset 1px 1px var(--dark);background:#bdbdbd;cursor:default}
+.cell.boom{background:#f33}
+.n1{color:#00f}.n2{color:#080}.n3{color:#f00}.n4{color:#008}.n5{color:#800}.n6{color:#088}
+.mtip{font-size:11px;color:#333;margin-top:6px;text-align:center}
+
+.pmenu{display:flex;gap:4px;margin-bottom:5px}
+.pwrap{display:flex;gap:5px;align-items:flex-start}
+.ptools{display:flex;flex-direction:column;gap:3px}
+.ptools .tool{min-width:0;width:38px;height:34px;padding:0;font-size:17px}
+.pcanvas{width:400px;height:240px;cursor:crosshair;touch-action:none;display:block;padding:2px}
+.palette{display:grid;grid-template-columns:repeat(13,22px);gap:2px;margin-top:6px}
+.sw{width:22px;height:22px;cursor:pointer;box-shadow:inset -1px -1px #fff,inset 1px 1px #000}
+.sw.sel{outline:2px solid #000;outline-offset:1px}
+.pstatus{font-size:11px;margin-top:5px;padding:2px 4px}
+
+.avhead{background:#c00;color:#fff;font-weight:bold;text-align:center;padding:10px;margin-bottom:10px;line-height:1.4;animation:blink 1.4s steps(2) infinite}
+.avhead small{font-weight:normal}
+.lock{display:flex;align-items:center;gap:8px;padding:8px;margin-bottom:6px;background:#e0e0e0}
+.lock .lk{font-size:22px;width:28px}
+.lock .nm{width:150px;font-weight:bold}
+.lock input{width:120px}
+.lock.done{background:#cfc}
+.avmsg{min-height:22px;font-weight:bold;color:#c00;text-align:center;margin-top:4px}
+.avok{text-align:center;line-height:1.5;padding:6px}
+.avok .big{font-size:48px}
+
+.sysinfo{display:flex;gap:16px;align-items:center}
+.sysinfo .pc{font-size:70px}
+
+/* ---------- MODAL ---------- */
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;z-index:9500}
+#modal.open{display:flex}
+#modal .win{position:relative;width:min(520px,94vw)}
+#modal .wbody{user-select:text;line-height:1.5}
+.btns{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+.code{font:bold 26px "Courier New",monospace;background:#000;color:#0f0;padding:10px;text-align:center;letter-spacing:2px;margin:10px 0;user-select:all}
+.sol{background:#fff;padding:8px;font-size:12px;line-height:1.55;max-height:38vh;overflow:auto;white-space:pre-wrap}
+.confetti{position:fixed;top:-40px;font-size:26px;z-index:9600;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+</style>
+</head>
+<body>
+
+<!-- =========== ARRANQUE =========== -->
+<div id="boot"><div id="bios"></div></div>
+<div id="login">
+  <div class="win bevel dialog" style="position:relative;width:min(600px,94vw)">
+    <div class="tbar"><span>🔑 Bienvenido a ProfeOS 98</span></div>
+    <div class="wbody">
+      <div class="logo"><b>Profe</b><i>O</i><u>S</u> <s>98</s></div>
+      <div class="story sunken">
+        <p>Esta mañana el profe recibió un correo con un adjunto llamado <b>notas_finales_DEFINITIVO_v2.exe</b>... y lo abrió. 🤦</p>
+        <p>Ahora un virus llamado <b>Glitchy</b> ha secuestrado su ordenador y amenaza con <b>borrar todas las notas del trimestre</b>.</p>
+        <p>Vuestro equipo ha conseguido colarse dentro del PC. Explorad el escritorio, leed el correo, rebuscad en la papelera, usad el terminal... y mandad a Glitchy al lugar que se merece.</p>
+      </div>
+      <ul class="rules">
+        <li>Tenéis <b>45 minutos</b>. Haced <b>doble clic</b> en los iconos para abrirlos.</li>
+        <li>Botón 💡 <b>Pista</b>: ayuda, pero suma <b>2 minutos</b> a vuestro tiempo.</li>
+        <li>El progreso se guarda en el navegador, aunque recarguéis la página.</li>
+        <li>Al terminar obtendréis un <b>código</b> que tendréis que entregar al profe.</li>
+      </ul>
+      <div class="lrow"><label for="team"><b>Equipo:</b></label><input id="team" class="i98" maxlength="30" placeholder="Nombre del equipo" autocomplete="off"><button class="b98" id="startgame">Iniciar sesión</button></div>
+      <div style="text-align:right;margin-top:8px"><a href="#" id="profelink" style="font-size:11px;color:#333">Modo profesor</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- =========== ESCRITORIO =========== -->
+<div id="desk"><div id="icons"></div></div>
+
+<div id="taskbar" class="bevel">
+  <button class="b98" id="startbtn">🪟 Inicio</button>
+  <div id="tasks"></div>
+  <button class="b98" id="hintbtn" title="Pedir pista (+2 min)">💡 Pista</button>
+  <div id="tray" class="sunken2"><span id="mute" title="Sonido">🔊</span><span id="timer">45:00</span><span id="clock">--:--</span></div>
+</div>
+
+<div id="startmenu" class="bevel">
+  <div class="side">ProfeOS 98</div>
+  <div class="items" id="smitems"></div>
+</div>
+
+<div id="glitchy" title="Glitchy"></div>
+<div id="bubble"></div>
+<div id="modal"></div>
+
+<script>
+'use strict';
+/* =====================================================================
+   ProfeOS 98 — Escape Room para DAM
+   Un único archivo. Sin servidor. Progreso en localStorage.
+   ===================================================================== */
+
+const LIMIT = 45*60;          // duración en segundos
+const PENALTY = 120;          // segundos que suma cada pista
+const KEY = 'profeos98_save';
+
+/* ---------- utilidades ---------- */
+const $ = (s,el=document)=>el.querySelector(s);
+const $$ = (s,el=document)=>[...el.querySelectorAll(s)];
+const norm = v => String(v).trim().toLowerCase().replace(/\s+/g,'');
+function h(s){let x=0x811c9dc5;for(const c of s){x^=c.codePointAt(0);x=Math.imul(x,0x01000193)>>>0}return x.toString(16).padStart(8,'0')}
+const SALT='p98#';
+const chk=(v,hash)=>h(SALT+norm(v))===hash;
+// Respuestas guardadas como hash: no se pueden leer en el código fuente
+const H={login:'641097e9',A:'503da18e',B:'451afdfb',C:'439c5c60',profe:'33182f1d'};
+const SOL='QkhMMRYbDAcBEh9bTAYcBxUcDgAWot0EU0kDFxsWQVFdXHlJQU5HAxYTHgpTKzg6KlMWD0wIEhoCARsSXQMBFVMNBE4DElMxDRUWBQQcDlNYQQ8KARsEAU8XFkE/ABAbBBoOAbDMDUUXDEFcX0JKSGZXWkkiDwEXEgUDRTBTQT0qNDUgOSknY0FOT1sHBB4IGgcAAlVTHxJMSBJJQUNRU1MDDRYWX1VOQhdTTw8JEh8EQA1FR0hmVlpJIg8BFxIFA0UyU0FXX3lTQUxNAxsIAwoBEkEKDB8IQQoKH1MjGRYQCAwHARIAW0xVQllQX19CQ0hmUVpJIg8BFxIFA0UxU0FZVnlTQUxNIwgIABtJUwMDERZJBQtPAxoPGBABCEEdABEBBEwAH0kHAQEXHEFBW1NZGVopWnlURUUyBxUHGRoBFB9FEgsICx0HHEFBW1MODQcbEBsYQgALDEEGGgoWQRwKAUkEAk8WAAIeDAcGEwcAeUVITDEWGwwHARIfW0wOGgUNTkIgJy48RUJaUllPU1sNA0UQBg8JCh8SSGZSWkkgHB0SABUeBAFJBgIGBxAJFUsWEQRODlMfAEw1EhkEAgoBEmtUTFMoAxwGAVMNDUUjCBELAxYBAExITUk3DwwaEhNMFRIZBAIKARJBQVtTLygg'; // soluciones cifradas con la contraseña del profesor
+function decrypt(b64,key){const bin=atob(b64);const k=new TextEncoder().encode(key);const out=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)out[i]=bin.charCodeAt(i)^k[i%k.length];return new TextDecoder().decode(out)}
+const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt = sec => {sec=Math.max(0,Math.floor(sec));return String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0')};
+const rnd = a => a[Math.floor(Math.random()*a.length)];
+
+/* ---------- estado ---------- */
+const DEF={team:'',start:0,pen:0,hints:0,login:false,A:false,B:false,C:false,av:false,frozen:false,trashed:false,won:false,end:0,timeout:false,read:[],paint:false};
+let S=Object.assign({},DEF);
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&d.team)S=Object.assign({},DEF,d)}catch(e){}}
+const elapsed=()=>S.won?S.end:Math.floor((Date.now()-S.start)/1000)+S.pen;
+
+/* ---------- sonido ---------- */
+let AC=null,muted=false;
+function tone(f,d=.1,type='square',v=.04,delay=0){
+  if(muted)return;
+  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    const t=AC.currentTime+delay,o=AC.createOscillator(),g=AC.createGain();
+    o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+    o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02)}catch(e){}
+}
+const seq=(notes,type='square',v=.04)=>{let t=0;notes.forEach(([f,d])=>{if(f)tone(f,d,type,v,t);t+=d})};
+const sClick=()=>tone(1200,.03,'square',.02);
+const sOk=()=>seq([[660,.08],[880,.08],[1320,.16]]);
+const sBad=()=>seq([[200,.12],[140,.22]],'sawtooth',.05);
+const sOpen=()=>tone(520,.05,'triangle',.05);
+const sSqueak=()=>{tone(1500+Math.random()*600,.06,'sine',.05);tone(2100,.05,'sine',.03,.06)};
+const sBoom=()=>{for(let i=0;i<8;i++)tone(60+Math.random()*80,.25,'sawtooth',.06,i*.03)};
+const sStart=()=>seq([[523,.15],[659,.15],[784,.15],[1047,.35]],'triangle',.06);
+const sWin=()=>seq([[523,.12],[659,.12],[784,.12],[1047,.2],[0,.06],[784,.12],[1047,.4]],'square',.05);
+const sFreeze=()=>seq([[1800,.05],[1500,.05],[1200,.05],[900,.05],[600,.2]],'sine',.05);
+
+/* ---------- Glitchy ---------- */
+const GSVG=(c='#3c3',d='#063')=>`<svg viewBox="0 0 64 64"><path d="M32 7v8" stroke="${d}" stroke-width="3"/><circle cx="32" cy="6" r="4" fill="#f33"/><path d="M9 40Q9 15 32 15Q55 15 55 40Q55 59 32 59Q9 59 9 40Z" fill="${c}" stroke="${d}" stroke-width="2.5"/><path d="M9 44l-5 6M55 44l5 6" stroke="${d}" stroke-width="3"/><circle cx="24" cy="35" r="6.5" fill="#fff"/><circle cx="40" cy="35" r="6.5" fill="#fff"/><circle cx="25.5" cy="36" r="3.2" fill="#000"/><circle cx="41.5" cy="36" r="3.2" fill="#000"/><path d="M16 25l11 4M48 25l-11 4" stroke="${d}" stroke-width="3" stroke-linecap="round"/><path d="M21 47Q32 55 43 47" stroke="${d}" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M27 50l2 4 2-3.5M37 50l-2 4-2-3.5" fill="#fff"/></svg>`;
+let bubbleT=null;
+function say(txt,ms){
+  const b=$('#bubble');if(S.won&&!txt.startsWith('¡NOOO'))return;
+  b.innerHTML='<b>Glitchy:</b> '+txt;b.style.display='block';
+  clearTimeout(bubbleT);bubbleT=setTimeout(()=>b.style.display='none',ms||Math.max(4500,txt.length*65));
+  tone(300+Math.random()*200,.05,'square',.02);tone(500,.05,'square',.02,.07);
+}
+function angry(){const g=$('#glitchy');g.classList.remove('angry');void g.offsetWidth;g.classList.add('angry')}
+function glitch(){document.body.classList.add('glitch');setTimeout(()=>document.body.classList.remove('glitch'),750)}
+const TAUNTS=[
+ '¿Todavía aquí? Mis bits se están aburriendo. 🥱',
+ 'Tic, tac... las notas no se van a borrar solas. Bueno, sí: las borro yo.',
+ 'Me he comido 63 MB de RAM y sigo con hambre. 🍔',
+ 'He renombrado todas las carpetas a «Nueva carpeta (37)». Es broma. ¿O no?',
+ '¿Habéis probado a apagarlo y volverlo a encender? Yo no os dejaría. 😈',
+ 'Vuestro código compila a la primera. Es broma, no compila.',
+ 'Pista gratis: no hay pistas gratis. 💸',
+ 'Si me buscáis, estoy en todas partes. Bueno... en un PID concreto. ¡Ups!',
+ 'Me encanta este PC: Pentium a 233 MHz y 300 exámenes sin corregir.',
+ 'He visto vuestras prácticas de programación. Eso SÍ que es un virus. 🦠',
+ 'Un antivirus con tres candados. Soy un genio. Nadie mira nunca la Papelera.',
+ '¿Sabíais que el profe usaba «1234» de contraseña? Ahora usa algo peor. 🐶',
+];
+function tauntLoop(){if(!S.won&&S.team)say(rnd(TAUNTS));setTimeout(tauntLoop,55000+Math.random()*40000)}
+
+/* ---------- ventanas ---------- */
+const wins={};let zTop=100,openCount=0;
+function openWin(id,app){
+  if(wins[id]){focusWin(id);return wins[id]}
+  sOpen();
+  const w=document.createElement('div');w.className='win bevel';
+  w.style.width=(app.w||420)+'px';if(app.h)w.style.height=app.h+'px';
+  const desk=$('#desk'),dw=desk.clientWidth,dh=desk.clientHeight;
+  const n=(openCount++)%8;
+  w.style.left=Math.max(4,Math.min(dw-(app.w||420)-8,110+n*32))+'px';
+  w.style.top=Math.max(4,Math.min(dh-(app.h||300)-8,20+n*26))+'px';
+  w.innerHTML=`<div class="tbar"><span>${app.icon} ${esc(app.title)}</span><button class="xbtn" title="Cerrar">✕</button></div><div class="wbody ${app.cls||''}"></div>`;
+  desk.appendChild(w);
+  const body=$('.wbody',w);
+  const task=document.createElement('button');task.className='b98 task';task.textContent=app.icon+' '+app.title;
+  task.onclick=()=>focusWin(id);$('#tasks').appendChild(task);
+  const rec={id,el:w,body,task,app,refresh:null,cleanup:null};wins[id]=rec;
+  $('.xbtn',w).onclick=e=>{e.stopPropagation();closeWin(id)};
+  w.addEventListener('pointerdown',()=>focusWin(id));
+  dragWin(w,$('.tbar',w));
+  if(app.build)app.build(body,rec);
+  focusWin(id);return rec;
+}
+function closeWin(id){const r=wins[id];if(!r)return;if(r.cleanup)r.cleanup();r.el.remove();r.task.remove();delete wins[id];sClick()}
+function focusWin(id){
+  Object.values(wins).forEach(r=>{r.el.classList.add('inactive');r.task.classList.remove('sel')});
+  const r=wins[id];if(!r)return;r.el.style.zIndex=++zTop;r.el.classList.remove('inactive');r.task.classList.add('sel');
+}
+function dragWin(w,bar){
+  let sx,sy,ox,oy,on=false;
+  bar.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;on=true;sx=e.clientX;sy=e.clientY;ox=w.offsetLeft;oy=w.offsetTop;bar.setPointerCapture(e.pointerId)});
+  bar.addEventListener('pointermove',e=>{if(!on)return;const d=$('#desk');
+    w.style.left=Math.min(d.clientWidth-60,Math.max(-w.offsetWidth+80,ox+e.clientX-sx))+'px';
+    w.style.top=Math.min(d.clientHeight-30,Math.max(0,oy+e.clientY-sy))+'px'});
+  bar.addEventListener('pointerup',()=>on=false);
+}
+function shakeWin(id){const r=wins[id];if(!r)return;r.el.classList.remove('shake');void r.el.offsetWidth;r.el.classList.add('shake')}
+function textWin(id,title,icon,text,w=420,h){return openWin(id,{title,icon,w,h,cls:'plain',build:b=>{b.innerHTML='<pre>'+esc(text)+'</pre>'}})}
+
+/* ---------- modal ---------- */
+function modal(title,html,buttons,onMount){
+  const m=$('#modal');
+  m.innerHTML=`<div class="win bevel"><div class="tbar"><span>${title}</span><button class="xbtn">✕</button></div><div class="wbody">${html}<div class="btns"></div></div></div>`;
+  const bx=$('.btns',m);
+  (buttons||[['Aceptar',null]]).forEach(([t,fn,keep])=>{const b=document.createElement('button');b.className='b98';b.textContent=t;b.onclick=()=>{sClick();const r=fn&&fn();if(!keep&&r!==false)closeModal()};bx.appendChild(b)});
+  $('.xbtn',m).onclick=closeModal;m.classList.add('open');
+  if(onMount)onMount(m);else setTimeout(()=>{const b=$('.btns button',m);b&&b.focus()},30);
+}
+function closeModal(){$('#modal').classList.remove('open');$('#modal').innerHTML=''}
+
+/* =====================================================================
+   APLICACIONES
+   ===================================================================== */
+
+/* ---- Notas.txt ---- */
+const NOTAS=`COSAS QUE NO DEBO OLVIDAR
+=========================
+
+- Corregir los exámenes de DAM (algún día).
+
+- NO abrir adjuntos raros del correo.
+  (Ayer abrí uno. Uy.)
+
+- Truco para el código del antivirus:
+  en MI Buscaminas la PRIMERA FILA no son minas,
+  son BITS.  💣 = 1   vacío = 0
+  Se leen de izquierda a derecha.
+  (Para verlas todas... hay que explotar. Je.)
+
+- Contraseña del terminal: volver a preguntar
+  a Jefatura. OTRA VEZ.
+
+- Comprar café. Mucho café. ☕`;
+
+/* ---- Mi PC ---- */
+function buildMiPC(b){
+  b.innerHTML=`<div class="sysinfo"><div class="pc">🖥️</div><div style="line-height:1.6">
+  <b>ProfeOS 98 Segunda Edición</b><br>Registrado a nombre de: <i>el profe</i><br><br>
+  CPU: Pentium® a pedales, 233 MHz<br>RAM: 64 MB <span style="color:#c00">(63 MB usados por glitchy.exe)</span><br>
+  Disco C: 2 GB (lleno de exámenes sin corregir)<br>Unidad A: disquete de «Prácticas 2003»<br><br>
+  Estado del sistema: <b style="color:#c00">COMPROMETIDO 😈</b></div></div>`;
+  setTimeout(()=>say('¿Mirando las especificaciones? Tranquilos, ya he comprobado yo que soy más listo que este PC.'),400);
+}
+
+/* ---- Correo ---- */
+const MAILS=[
+ {id:'g',from:'Glitchy 😈',subj:'JAJAJA, has picado',date:'hoy, 08:02',attach:true,body:
+`Querido profe:
+
+Gracias por abrir «notas_finales_DEFINITIVO_v2.exe». Ahora este PC es MÍO.
+
+He secuestrado tu antivirus con TRES candados. Cada código está escondido en un programa de tu escritorio. Mientras los candados sigan cerrados, soy invencible.
+
+Y no intentéis atraparme: soy demasiado rápido para vuestros ratones. 🐭💨
+
+Atentamente,
+Glitchy
+
+PD: el antivirus solo entiende números en DECIMAL. No es una pista. Bueno, sí.`},
+ {id:'j',from:'Jefatura de Estudios',subj:'RE: RE: RE: He vuelto a olvidar la contraseña',date:'ayer, 13:47',body:
+`Hola:
+
+Te lo repito por última vez (y, por favor, no lo apuntes en un pósit):
+
+Tu contraseña del terminal es el NOMBRE DE TU MASCOTA seguido del AÑO EN QUE EMPEZASTE a trabajar en el centro. Todo junto y en minúsculas.
+
+Por ejemplo, si tu perro se llamara Toby y hubieras empezado en 2010, sería: toby2010
+
+Un saludo,
+Jefatura
+
+PD: y deja de tirar fotos a la papelera, que luego no las encuentras.`},
+ {id:'a',from:'alumno_anonimo_DAM',subj:'duda del dibujo de Paint',date:'ayer, 18:20',body:
+`profe una cosa
+
+el dibujo que nos enseñó ayer en Paint con el "código secreto"... estaba en blanco?? no se veía nada 🤔
+
+luego un compañero dijo que estaba pintado BLANCO SOBRE BLANCO y que bastaba con rellenar el fondo con el bote de pintura de otro color. ¿es verdad?
+
+PD: el examen fue muy difícil`},
+ {id:'s',from:'Secretaría',subj:'¡Bienvenido/a al claustro!',date:'02/09/2019',body:
+`¡Bienvenido/a a tu primer curso con nosotros!
+
+Este curso 2019-2020 te incorporas al departamento de Informática. Recuerda pasar por Secretaría a por las llaves del aula y la tarjeta de la fotocopiadora (50 copias: úsalas con sabiduría).
+
+Un abrazo,
+Secretaría`},
+ {id:'p',from:'premios@ganador-seguro.biz',subj:'🎁 ¡¡HAS GANADO UN MÓVIL!!',date:'hoy, 03:12',body:
+`ENHORABUENA!!! has sido seleccionado para ganar un movil de ultima generacion!!!
+
+Solo tienes que enviarnos tu contraseña, tu DNI, el numero de tu tarjeta y el nombre de tu primera mascota.
+
+---
+(Esto es phishing de manual. Si os lo habéis creído, repasad Ciberseguridad. 🙃)`},
+];
+function buildCorreo(b){
+  b.style.padding='4px';
+  b.innerHTML='<div class="mail"><div class="mlist sunken2"></div><div class="mview sunken2"><p style="color:#777">Selecciona un mensaje.</p></div></div>';
+  const list=$('.mlist',b),view=$('.mview',b);
+  function render(sel){
+    list.innerHTML=MAILS.map(m=>`<div class="mitem ${S.read.includes(m.id)?'':'unread'} ${sel===m.id?'sel':''}" data-id="${m.id}"><div class="f">${esc(m.from)}</div><div class="s">${esc(m.subj)}</div></div>`).join('');
+  }
+  list.onclick=e=>{const it=e.target.closest('.mitem');if(!it)return;const m=MAILS.find(x=>x.id===it.dataset.id);sClick();
+    if(!S.read.includes(m.id)){S.read.push(m.id);save();updateBadges()}
+    render(m.id);
+    view.innerHTML=`<h3>${esc(m.subj)}</h3><div class="meta">De: <b>${esc(m.from)}</b> · ${esc(m.date)}</div><pre>${esc(m.body)}</pre>${m.attach?'<div class="attach">📎 notas_finales_DEFINITIVO_v2.exe</div>':''}`;
+    const at=$('.attach',view);if(at)at.onclick=()=>{glitch();sBad();angry();say('¿Otra vez? ¿EN SERIO vais a abrir el mismo adjunto? 🤦 Ya estoy dentro, genios.')};
+    if(m.id==='g')say('Ah, mi carta. Bonita, ¿verdad? La escribí yo solito. 😌');
+    if(m.id==='p')say('Ese no es mío, ¿eh? Yo tengo más clase.');
+  };
+  render();
+}
+
+/* ---- Mis documentos ---- */
+const DOCS=[
+ {n:'Fotos',i:'📁',t:'Esta carpeta está vacía.\n\nCreo que borré la foto de mi perro sin querer...\n¿Seguirá en la Papelera? 🤔'},
+ {n:'examen_DAM_SOLUCIONES.docx',i:'📄',troll:true,t:'Contenido del documento:\n\n\n          «Estudiad.»\n\n\n— Firmado: el profe del pasado, que ya sabía que alguien buscaría este archivo. 😏'},
+ {n:'horario.txt',i:'📄',t:'HORARIO SEMANAL\n\nLunes ..... clase + café\nMartes .... clase + café + reunión\nMiércoles . café\nJueves .... clase + más café\nViernes ... corregir (mentira)\n\n¡Que el café no falte!'},
+ {n:'lista_compra.txt',i:'📄',t:'- Café\n- Más café\n- Pienso para el perro\n- Un antivirus DE VERDAD\n- Pósits (para no apuntar contraseñas en ellos)'},
+];
+function buildDocs(b){
+  b.style.padding='4px';
+  b.innerHTML='<div class="folder sunken2">'+DOCS.map((d,k)=>`<div class="fitem" data-k="${k}"><div class="ico">${d.i}</div>${esc(d.n)}</div>`).join('')+'</div>';
+  const f=$('.folder',b);
+  f.onclick=e=>{$$('.fitem',f).forEach(x=>x.classList.remove('sel'));const it=e.target.closest('.fitem');if(it)it.classList.add('sel')};
+  f.ondblclick=e=>{const it=e.target.closest('.fitem');if(!it)return;const d=DOCS[it.dataset.k];
+    textWin('doc'+it.dataset.k,d.n,d.i,d.t,400);
+    if(d.troll)setTimeout(()=>say('¿Buscando las soluciones del examen? Qué poca ética... me caéis bien. 😏'),500)};
+}
+
+/* ---- Papelera ---- */
+const DOG=`<svg viewBox="0 0 220 210" width="280"><rect width="220" height="210" fill="#bfe3ff"/><circle cx="185" cy="30" r="16" fill="#ffd84a"/><ellipse cx="110" cy="205" rx="105" ry="24" fill="#7cc36b"/><ellipse cx="58" cy="72" rx="22" ry="42" fill="#6b3e1f" transform="rotate(22 58 72)"/><ellipse cx="162" cy="72" rx="22" ry="42" fill="#6b3e1f" transform="rotate(-22 162 72)"/><circle cx="110" cy="96" r="58" fill="#c98a4b"/><ellipse cx="110" cy="122" rx="31" ry="23" fill="#f1d3a8"/><circle cx="88" cy="86" r="8" fill="#222"/><circle cx="132" cy="86" r="8" fill="#222"/><circle cx="91" cy="83" r="2.6" fill="#fff"/><circle cx="135" cy="83" r="2.6" fill="#fff"/><ellipse cx="110" cy="111" rx="11" ry="7.5" fill="#222"/><path d="M110 118v8M97 126q13 10 26 0" stroke="#222" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M104 130q6 17 12 0z" fill="#e6556f"/><rect x="66" y="150" width="88" height="12" rx="6" fill="#d22"/><path d="M110 162v6" stroke="#a07800" stroke-width="2"/><circle cx="110" cy="182" r="17" fill="#f5c518" stroke="#a07800" stroke-width="2"/><text x="110" y="186.5" font-size="11" font-weight="bold" text-anchor="middle" font-family="Arial">BYTE</text></svg>`;
+function buildPapelera(b,rec){
+  b.style.padding='4px';
+  const render=()=>{
+    const items=[{k:'dog',n:'mascota.bmp',i:'🖼️'},{k:'pw',n:'contraseñas_viejas.txt',i:'📄'}];
+    if(S.trashed)items.push({k:'g',n:'glitchy.exe',svg:GSVG('#9cf','#246')});
+    b.innerHTML='<div class="folder sunken2" style="min-height:150px">'+items.map(it=>`<div class="fitem" data-k="${it.k}"><div class="ico">${it.svg||it.i}</div>${it.n}</div>`).join('')+
+      '</div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px"><span class="ftip">Doble clic para abrir</span><button class="b98" id="vaciar">🗑️ Vaciar papelera</button></div>';
+    const f=$('.folder',b);
+    f.onclick=e=>{$$('.fitem',f).forEach(x=>x.classList.remove('sel'));const it=e.target.closest('.fitem');if(it)it.classList.add('sel')};
+    f.ondblclick=e=>{const it=e.target.closest('.fitem');if(!it)return;
+      if(it.dataset.k==='dog'){openWin('dog',{title:'mascota.bmp',icon:'🖼️',w:320,build:x=>{x.innerHTML=`<div style="text-align:center">${DOG}<div style="margin-top:6px;font-size:12px">«Mi perro con su collar nuevo. ¡El mejor! 🐶»</div></div>`}});say('Qué perro tan feo. Bueno, tan mono. Bueno, no lo miréis mucho.')}
+      if(it.dataset.k==='pw')textWin('pw','contraseñas_viejas.txt','📄','Contraseñas que YA NO uso:\n\n- 1234\n- admin\n- contraseña\n- profe\n- qwerty\n\n(Jefatura me obligó a cambiarla por algo «más seguro».\nAhora uso lo de mi mascota y el año. Seguridad nivel experto. 😎)',360);
+      if(it.dataset.k==='g'){angry();say('¡Sacadme de aquí! ¡Os pongo un 10! ¡Un 11! ¡Matrícula de honor! 😭')}
+    };
+    $('#vaciar',b).onclick=()=>{
+      if(!S.trashed){sBad();say('¿Vaciar la papelera? Adelante... ah, no, que ahí hay cosas que os harían falta. Mejor no. 😏');
+        modal('⚠️ Confirmar','La papelera contiene archivos que <b>quizá necesitéis</b>. El profe ha bloqueado el vaciado hasta que haya algo que de verdad merezca ser eliminado. 😉');return}
+      modal('🗑️ Confirmar eliminación','<div style="display:flex;gap:12px;align-items:center"><div style="width:60px">'+GSVG('#9cf','#246')+'</div><div>¿Seguro que queréis eliminar <b>permanentemente</b> «glitchy.exe»?<br><br><small>Esta acción no se puede deshacer. (Gracias a Dios.)</small></div></div>',
+        [['Sí, adiós Glitchy',()=>win()],['No',null]]);
+      say('¡NO! ¡NO PULSÉIS «SÍ»! ¡Tengo familia! ¡Bueno, tengo copias de seguridad! ¡Bueno, no! 😱',8000);
+    };
+  };
+  rec.refresh=render;render();
+}
+
+/* ---- Buscaminas ---- */
+function buildMines(b,rec){
+  const N=8,BITS=[0,1,0,1,1,0,1,0],EXTRA=[[2,1],[2,6],[3,3],[4,0],[4,5],[5,7],[6,2],[7,4]];
+  let mine,open,flag,over,t,started,timer;
+  b.innerHTML=`<div class="ms-wrap bevel"><div class="mshead sunken2"><span class="lcd" id="mc">012</span><button class="b98 face">🙂</button><span class="lcd" id="mt">000</span></div><div class="ms sunken2"></div></div><div class="mtip">Clic: descubrir · Clic derecho: bandera 🚩</div>`;
+  b.style.textAlign='center';
+  const grid=$('.ms',b),face=$('.face',b);
+  function reset(){
+    mine=[...Array(N)].map(()=>Array(N).fill(false));open=[...Array(N)].map(()=>Array(N).fill(false));flag=[...Array(N)].map(()=>Array(N).fill(false));
+    BITS.forEach((v,c)=>{if(v)mine[0][c]=true});EXTRA.forEach(([r,c])=>mine[r][c]=true);
+    over=false;t=0;started=false;face.textContent='🙂';$('#mt',b).textContent='000';render();
+  }
+  const cnt=(r,c)=>{let n=0;for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const a=r+i,bb=c+j;if(a>=0&&bb>=0&&a<N&&bb<N&&mine[a][bb])n++}return n};
+  function render(boomR,boomC){
+    let html='',flags=0;
+    for(let r=0;r<N;r++)for(let c=0;c<N;c++){
+      if(flag[r][c])flags++;
+      let cls='cell',txt='';
+      if(open[r][c]){cls+=' open';const n=cnt(r,c);if(n){txt=n;cls+=' n'+n}}
+      else if(over&&mine[r][c]){cls+=' open';txt='💣'}
+      else if(flag[r][c])txt='🚩';
+      if(r===boomR&&c===boomC)cls+=' boom';
+      html+=`<div class="${cls}" data-r="${r}" data-c="${c}">${txt}</div>`;
+    }
+    grid.innerHTML=html;$('#mc',b).textContent=String(12-flags).padStart(3,'0');
+  }
+  function flood(r,c){const st=[[r,c]];while(st.length){const[a,bb]=st.pop();if(a<0||bb<0||a>=N||bb>=N||open[a][bb]||flag[a][bb])continue;open[a][bb]=true;if(!cnt(a,bb)&&!mine[a][bb])for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)if(i||j)st.push([a+i,bb+j])}}
+  grid.addEventListener('click',e=>{const cl=e.target.closest('.cell');if(!cl||over)return;const r=+cl.dataset.r,c=+cl.dataset.c;if(flag[r][c]||open[r][c])return;
+    if(!started){started=true;timer=setInterval(()=>{if(!over&&t<999){t++;$('#mt',b).textContent=String(t).padStart(3,'0')}},1000)}
+    if(mine[r][c]){over=true;face.textContent='😵';sBoom();render(r,c);angry();
+      setTimeout(()=>say(r===0?'¡BOOM! 💥 Justo en la primera fila... qué casualidad. No miréis esa fila. NO LA MIRÉIS.':'¡BOOM! 💥 Jajaja. Menos mal que no os importa cómo quedan las minas de arriba... ¿verdad?'),300);return}
+    sClick();flood(r,c);
+    let left=0;for(let i=0;i<N;i++)for(let j=0;j<N;j++)if(!mine[i][j]&&!open[i][j])left++;
+    if(!left){over=true;face.textContent='😎';sOk();render();say('Vale, sabéis jugar al Buscaminas. ¿Y qué? Eso no os hace hackers. 🙄');return}
+    render()});
+  grid.addEventListener('contextmenu',e=>{e.preventDefault();const cl=e.target.closest('.cell');if(!cl||over)return;const r=+cl.dataset.r,c=+cl.dataset.c;if(open[r][c])return;flag[r][c]=!flag[r][c];tone(900,.04);render()});
+  face.onclick=()=>{sClick();clearInterval(timer);reset()};
+  rec.cleanup=()=>clearInterval(timer);
+  reset();
+}
+
+/* ---- Paint ---- */
+function buildPaint(b){
+  b.style.padding='5px';
+  const COLORS=['#000000','#808080','#800000','#ff0000','#808000','#ffff00','#008000','#00ff00','#008080','#000080','#0000ff','#800080','#ffffff'];
+  b.innerHTML=`<div class="pmenu"><button class="b98 sm" data-a="open">📂 Abrir secreto.bmp</button><button class="b98 sm" data-a="new">📄 Nuevo</button></div>
+  <div class="pwrap"><div class="ptools"><button class="b98 tool sel" data-t="pen" title="Lápiz">✏️</button><button class="b98 tool" data-t="fill" title="Bote de pintura">🪣</button></div>
+  <canvas width="400" height="240" class="pcanvas sunken"></canvas></div><div class="palette">${COLORS.map((c,i)=>`<div class="sw${i===0?' sel':''}" data-c="${c}" style="background:${c}"></div>`).join('')}</div>
+  <div class="pstatus sunken2">secreto.bmp · Herramienta: lápiz</div>`;
+  const cv=$('canvas',b),ctx=cv.getContext('2d',{willReadFrequently:true});
+  let tool='pen',color='#000000',drawing=false,last=null;
+  function openSecret(){
+    ctx.fillStyle='#ffffff';ctx.fillRect(0,0,400,240);
+    ctx.fillStyle='#fdfdfd';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.font='bold 112px Arial, sans-serif';ctx.fillText(String.fromCharCode(48,120,52,70),200,118);
+    ctx.font='bold 20px Arial, sans-serif';ctx.fillText(String.fromCharCode(40,104,101,120,41),200,205);
+    ctx.fillStyle='#ffffff';
+  }
+  const status=()=>$('.pstatus',b).textContent='secreto.bmp · Herramienta: '+(tool==='pen'?'lápiz':'bote de pintura');
+  $$('.tool',b).forEach(t=>t.onclick=()=>{$$('.tool',b).forEach(x=>x.classList.remove('sel'));t.classList.add('sel');tool=t.dataset.t;sClick();status()});
+  $$('.sw',b).forEach(s=>s.onclick=()=>{$$('.sw',b).forEach(x=>x.classList.remove('sel'));s.classList.add('sel');color=s.dataset.c;sClick()});
+  $('.pmenu',b).onclick=e=>{const a=e.target.closest('button');if(!a)return;sClick();
+    if(a.dataset.a==='open')openSecret();
+    else{ctx.fillStyle='#fff';ctx.fillRect(0,0,400,240);say('Muy bien, borradlo todo. Así me gusta. 👏')}};
+  const pos=e=>{const r=cv.getBoundingClientRect();return[Math.floor((e.clientX-r.left)*400/r.width),Math.floor((e.clientY-r.top)*240/r.height)]};
+  function fill(x,y){
+    const img=ctx.getImageData(0,0,400,240),d=img.data,W=400,Hh=240;
+    const i0=(y*W+x)*4,tr=d[i0],tg=d[i0+1],tb=d[i0+2];
+    const n=parseInt(color.slice(1),16),nr=n>>16&255,ng=n>>8&255,nb=n&255;
+    if(tr===nr&&tg===ng&&tb===nb)return;
+    const st=[[x,y]];
+    while(st.length){const[px,py]=st.pop();if(px<0||py<0||px>=W||py>=Hh)continue;const i=(py*W+px)*4;
+      if(d[i]!==tr||d[i+1]!==tg||d[i+2]!==tb)continue;d[i]=nr;d[i+1]=ng;d[i+2]=nb;d[i+3]=255;
+      st.push([px+1,py],[px-1,py],[px,py+1],[px,py-1])}
+    ctx.putImageData(img,0,0);
+    tone(300,.15,'triangle',.05);
+    if(!S.paint&&!(nr>200&&ng>200&&nb>200)){S.paint=true;save();setTimeout(()=>{angry();say('¡EH! ¿Quién os ha enseñado a usar el bote de pintura? 😠 Bah, da igual, el antivirus no entiende ese idioma.')},400)}
+  }
+  cv.addEventListener('pointerdown',e=>{const[x,y]=pos(e);if(tool==='fill'){fill(x,y);return}drawing=true;last=[x,y];cv.setPointerCapture(e.pointerId);ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,1.5,0,7);ctx.fill()});
+  cv.addEventListener('pointermove',e=>{if(!drawing)return;const[x,y]=pos(e);ctx.strokeStyle=color;ctx.lineWidth=3;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(...last);ctx.lineTo(x,y);ctx.stroke();last=[x,y]});
+  cv.addEventListener('pointerup',()=>drawing=false);
+  openSecret();
+  setTimeout(()=>say('Un lienzo en blanco precioso. Aquí no hay NADA que ver. Nada. Cerrad esto.'),500);
+}
+
+/* ---- Terminal ---- */
+const B64='Q2FuZGFkbyBDOiBTRUdGQVVMVA==';
+const TFILES={
+ 'readme.txt':`NOTAS DEL PROFE PARA EL PROFE
+-----------------------------
+* Los archivos importantes los escondo poniendo
+  un PUNTO delante del nombre. ¡Nadie los verá! 🤫
+  (Para verlos: ls -a)
+* Para leer un archivo en base64:  base64 -d <archivo>
+* Si algún proceso se porta mal:   ps  y luego  kill`,
+ 'glitchy.log':`[07:58:01] glitchy: hola mundo 😈
+[07:58:02] glitchy: instalado en el sistema. PID asignado: 1337 (qué apropiado)
+[07:58:05] glitchy: antivirus secuestrado. 3 candados colocados.
+[07:58:06] glitchy: candado A -> escondido en un juego de minas
+[07:58:06] glitchy: candado B -> escondido en un dibujo
+[07:58:07] glitchy: candado C -> escondido aquí mismo, en un archivo oculto
+[07:58:09] glitchy: nota mental: NUNCA dejar que me envíen SIGSTOP. Me congelo. 🥶
+[07:58:10] glitchy: nota mental 2: borrar este log. ...mañana.`,
+ '.clave.b64':B64,
+};
+function buildTerminal(b,rec){
+  b.classList.add('term');
+  b.innerHTML='<div class="tout"></div><div class="tline"><span class="tprompt"></span><input class="tin" autocomplete="off" autocapitalize="off" spellcheck="false"></div>';
+  const out=$('.tout',b),inp=$('.tin',b),pr=$('.tprompt',b);
+  const hist=[];let hi=0,tries=0;
+  const print=(t,cls)=>{String(t).split('\n').forEach(l=>{const d=document.createElement('div');if(cls)d.className=cls;d.textContent=l;out.appendChild(d)});b.scrollTop=b.scrollHeight};
+  const setPrompt=()=>{if(S.login){pr.textContent='profe@profeos:~$ ';inp.type='text'}else{pr.textContent='Password: ';inp.type='password'}};
+  print('ProfeOS 98 Terminal v0.9 (beta eterna)','tc');
+  if(S.login)print('Sesión iniciada como profe. Escribe help para ver los comandos.','tdim');
+  else print('login: profe');
+  setPrompt();
+  b.addEventListener('click',()=>inp.focus());
+  inp.addEventListener('keydown',e=>{
+    if(e.key==='Enter'){const v=inp.value;inp.value='';
+      if(!S.login){print('Password: '+'*'.repeat(v.length));
+        if(chk(v,H.login)){S.login=true;save();sOk();print('Acceso concedido. ¡Bienvenido, profe!\nEscribe help para ver los comandos.','tok');angry();say('¿¡Cómo habéis entrado!? ¡Esa contraseña era súper segura! 😤');updateBadges()}
+        else{sBad();tries++;print('Contraseña incorrecta. ('+tries+' intento'+(tries>1?'s':'')+')','terr');
+          if(tries===2)say('¿No os sabéis la contraseña? Preguntadle a Jefatura... ah, que no os va a contestar. 😂');
+          if(tries>=3)print('Pista del sistema: nombre de la mascota + año en que empezó el profe. Todo junto, en minúsculas.','tdim')}
+        setPrompt();return}
+      print(pr.textContent+v);if(v.trim()){hist.push(v);hi=hist.length}run(v.trim())}
+    else if(e.key==='ArrowUp'){if(hi>0){hi--;inp.value=hist[hi]}e.preventDefault()}
+    else if(e.key==='ArrowDown'){if(hi<hist.length-1){hi++;inp.value=hist[hi]}else{hi=hist.length;inp.value=''}e.preventDefault()}
+  });
+  function run(c){
+    if(!c)return;
+    const p=c.split(/\s+/),cmd=p[0].toLowerCase(),a=p.slice(1);
+    switch(cmd){
+      case 'help':print(`Comandos disponibles:
+  ls [-a]              lista archivos
+  cat <archivo>        muestra un archivo
+  base64 -d <archivo>  decodifica un archivo en base64
+  ps                   lista procesos
+  kill [-SEÑAL] <PID>  envía una señal a un proceso
+  whoami  date  pwd  echo  clear  exit`);break;
+      case 'ls':print(a.some(x=>/^-\w*a/.test(x))?'.  ..  .clave.b64  readme.txt  glitchy.log  examenes/':'readme.txt  glitchy.log  examenes/');break;
+      case 'll':print('drwxr-xr-x  examenes/\n-rw-r--r--  readme.txt\n-rw-r--r--  glitchy.log\n-rw-------  .clave.b64','');break;
+      case 'cat':case 'more':case 'less':case 'type':{
+        const f=a[0];if(!f){print('cat: falta el nombre del archivo','terr');break}
+        if(f.replace(/\/$/,'')==='examenes'){print('cat: examenes: Es un directorio','terr');break}
+        if(TFILES[f]!==undefined){print(TFILES[f]);if(f==='.clave.b64')say('¡Eso es privado! Además está en base64, no lo vais a entender. 🤓');}
+        else print('cat: '+f+': No existe el archivo o el directorio','terr');break}
+      case 'base64':{
+        if(a[0]!=='-d'&&a[0]!=='--decode'){print('Uso: base64 -d <archivo>','tdim');break}
+        const f=a[1];if(!f){print('base64: falta el archivo','terr');break}
+        if(f==='.clave.b64'){let txt='';try{txt=decodeURIComponent(escape(atob(B64)))}catch(e){txt=atob(B64)}print(txt,'tg');setTimeout(()=>{angry();say('¡NOOO! ¡Mi candado C! Bueno... aún os quedan los otros dos. 😤')},300)}
+        else if(TFILES[f]!==undefined)print('base64: entrada no válida (¿seguro que eso está en base64?)','terr');
+        else print('base64: '+f+': No existe el archivo','terr');break}
+      case 'ps':case 'top':
+        print(`  PID  PROCESO          ESTADO
+    1  init             ok
+  204  explorer.exe     ok
+  311  correo.exe       ok
+  420  cafetera.exe     sin café ☕
+  666  examenes.exe     sin corregir
+ 1337  glitchy.exe      ${S.frozen?'DETENIDO ❄️':S.av?'EXPUESTO ⚠️':'PROTEGIDO 🛡️'}`);break;
+      case 'kill':{
+        const pid=a.find(x=>/^\d+$/.test(x)),sig=(a.find(x=>x.startsWith('-'))||'-15').toUpperCase().replace(/^-(SIG)?/,'');
+        if(!pid){print('Uso: kill [-SEÑAL] <PID>','tdim');break}
+        if(pid==='1337'){
+          if(!S.av){sBad();print('kill: (1337) - Operación no permitida: el proceso está protegido por el antivirus secuestrado.','terr');say('¡Ja! Mientras mi antivirus tenga candados, soy INTOCABLE. 🛡️😎');break}
+          if(sig==='STOP'||sig==='19'||sig==='17'||sig==='23'){
+            if(S.frozen){print('glitchy.exe ya está detenido. Pobrecito. ❄️','tdim');break}
+            S.frozen=true;save();sFreeze();print('Señal SIGSTOP enviada a 1337 (glitchy.exe). Proceso DETENIDO. ❄️','tok');
+            const g=$('#gicon');if(g)g.classList.add('frozen');
+            setTimeout(()=>{angry();say('¡¿Qué?! No... me... puedo... mover... 🥶 ¡Ni se os ocurra arrastrarme a ningún sitio!',7000)},400);break}
+          sBad();print('kill: (1337) - El proceso ha ignorado la señal '+(sig==='9'||sig==='KILL'?'SIGKILL':'SIG'+sig)+'.','terr');
+          say('¿Matarme? ¡Ja! Soy inmortal. Lo único que me da miedo es quedarme CONGELADO... ¡ups! ¡No he dicho nada! 🙊');break}
+        if(pid==='420'){print('cafetera.exe terminado. Ahora no hay café. ¿Contentos? ☕💀','tg');break}
+        if(pid==='666'){print('examenes.exe se niega a morir. Los exámenes sin corregir son eternos.','tg');break}
+        if(pid==='1'){print('Matar a init no es buena idea. Nada buena. Abortado por tu bien.','terr');break}
+        if(pid==='204'||pid==='311'){print('Mejor no, que lo necesitáis. 😅','tdim');break}
+        print('kill: ('+pid+') - No existe ese proceso','terr');break}
+      case 'cd':
+        if((a[0]||'').replace(/\/$/,'')==='examenes'){print('cd: examenes: Permiso denegado','terr');say('¿Buscando las soluciones? Qué poca ética. Me caéis bien. 😏')}
+        else if(!a[0]||a[0]==='~'||a[0]==='.')print('');else print('cd: '+a[0]+': No existe el directorio','terr');break;
+      case 'pwd':print('/home/profe');break;
+      case 'whoami':print('profe   (aunque glitchy.exe opina que es él)');break;
+      case 'date':print(new Date().toString()+'\n...y el reloj corre en vuestra contra. ⏳');break;
+      case 'echo':print(a.join(' '));break;
+      case 'clear':case 'cls':out.innerHTML='';break;
+      case 'exit':case 'logout':closeWin(rec.id);break;
+      case 'sudo':print('profe no está en el archivo sudoers. Este incidente será reportado... a Glitchy. 😈','terr');break;
+      case 'su':print('su: Autenticación fallida. Buen intento.','terr');break;
+      case 'rm':print('rm: Buen intento, pero Glitchy tiene copia de seguridad de sí mismo. Habrá que mandarlo a la papelera de otra forma...','terr');break;
+      case 'man':print(a[0]==='kill'?'KILL(1)\n  kill -SEÑAL PID\n  Señales útiles:\n    -15 (TERM)  pide amablemente que termine\n    -9  (KILL)  lo mata sin preguntar\n    -STOP (19)  lo CONGELA sin matarlo\n    -CONT (18)  lo descongela':a[0]==='base64'?'BASE64(1)\n  base64 -d <archivo>   decodifica':'¿Qué manual quieres? Prueba: man kill','tdim');break;
+      case 'hack':case 'hackear':print('Esto no es una película, chaval. Aquí se hackea leyendo. 📖','tg');break;
+      case 'hola':case 'hello':print('Hola. Ahora, a trabajar.','tg');break;
+      case 'glitchy':say(rnd(TAUNTS));print('(glitchy te ha oído)','tdim');break;
+      case 'exam':case 'aprobar':print('Error 403: el aprobado no se descarga, se gana. 🎓','terr');break;
+      default:print(cmd+': orden no encontrada. Escribe help.','terr');
+    }
+  }
+  setTimeout(()=>inp.focus(),60);
+}
+
+/* ---- Antivirus ---- */
+const LOCKS=[{k:'A',ico:'💣',n:'Candado A'},{k:'B',ico:'🎨',n:'Candado B'},{k:'C',ico:'⌨️',n:'Candado C'}];
+function buildAV(b,rec){
+  const render=()=>{
+    if(S.av){b.innerHTML=`<div class="avok"><div class="big">🛡️✅</div><b style="font-size:16px">Escudo de Glitchy DESACTIVADO</b><p>glitchy.exe ha quedado <b>expuesto en el escritorio</b>.<br>Proceso: <b>PID 1337</b>.</p><p>Problema: se mueve más rápido que vuestro ratón. 🏃💨<br>Si consiguierais <i>detener</i> su proceso de algún modo...</p>${S.frozen?'<p style="color:#06c"><b>❄️ Proceso congelado. ¡Ahora es vuestro!</b></p>':''}</div>`;return}
+    b.innerHTML=`<div class="avhead">⚠️ ANTIVIRUS SECUESTRADO POR GLITCHY ⚠️<br><small>Introducid los 3 códigos para recuperar el control</small></div>`+
+      LOCKS.map(l=>`<div class="lock ${S[l.k]?'done':''}" data-k="${l.k}"><span class="lk">${S[l.k]?'🔓':'🔒'}</span><span class="nm">${l.ico} ${l.n}</span><input class="i98" ${S[l.k]?'disabled value="✔ correcto"':''} placeholder="código"><button class="b98 sm" ${S[l.k]?'disabled':''}>Probar</button></div>`).join('')+
+      '<div class="avmsg"></div>';
+    $$('.lock',b).forEach(row=>{
+      const k=row.dataset.k,inp=$('input',row),btn=$('button',row);
+      const tryIt=()=>{const v=inp.value,n=norm(v),msg=$('.avmsg',b);if(!n)return;
+        if(chk(v,H[k])){S[k]=true;save();sOk();
+          if(S.A&&S.B&&S.C){S.av=true;save();setTimeout(unlockAll,400)}
+          else{msg.style.color='#080';msg.textContent='🔓 '+k+' abierto. Quedan '+LOCKS.filter(l=>!S[l.k]).length+'.';angry();say(rnd(['¡Eh! ¡Ese candado me costó mucho! 😤','Bah, suerte de principiantes.','Bueno, uno lo abre cualquiera. A ver los demás. 😒']));setTimeout(render,900)}
+          return}
+        sBad();shakeWin('av');msg.style.color='#c00';
+        if(k==='B'&&/^(0x)?4f$/.test(n)){msg.textContent='❌ El antivirus solo entiende DECIMAL. 🙄';say('Os lo dije: DE-CI-MAL. Que no se os olvide la base. 🧮')}
+        else if(k==='A'&&/^[01]{8}$/.test(n)){msg.textContent='❌ Eso es binario. El antivirus solo entiende DECIMAL.';say('Ceros y unos... qué tierno. Ahora pasadlo a decimal, si sabéis. 😏')}
+        else if(k==='C'&&n.startsWith('candado')){msg.textContent='❌ Solo el código, sin la frase de delante.'}
+        else{msg.textContent='❌ Código incorrecto';if(Math.random()<.5)say(rnd(['¡Incorrecto! Jajaja. Seguid probando, me divierte. 😂','Error. ¿Seguro que sois de DAM?','Nope. ¿Queréis una pista? Ah, que cuestan tiempo. 😈']))}
+        inp.select()};
+      btn.onclick=tryIt;inp.onkeydown=e=>{if(e.key==='Enter')tryIt()};
+    });
+  };
+  rec.refresh=render;render();
+}
+function unlockAll(){
+  sWin();glitch();angry();
+  if(wins.av)wins.av.refresh();
+  say('¡NOOOO! ¡Mi escudo! ... Bah, da igual. ¡A ver quién es capaz de pillarme ahora! 🏃💨',7000);
+  setTimeout(spawnG,900);updateBadges();
+}
+
+/* ---- glitchy.exe huyendo por el escritorio ---- */
+let dragging=false,lastFleeSay=0;
+function spawnG(){
+  if($('#gicon')||S.trashed||!S.av)return;
+  const g=document.createElement('div');g.id='gicon';g.className='icon gicon'+(S.frozen?' frozen':'');
+  g.innerHTML=`<div class="ico">${GSVG()}</div><span>glitchy.exe</span>`;
+  const d=$('#desk');g.style.left=(d.clientWidth/2-43)+'px';g.style.top=(d.clientHeight/2-40)+'px';d.appendChild(g);
+  let ox,oy;
+  g.addEventListener('pointerdown',e=>{
+    if(!S.frozen){flee(g,e.clientX,e.clientY);return}
+    dragging=true;g.classList.add('dragging');g.style.zIndex=9000;g.setPointerCapture(e.pointerId);
+    ox=e.clientX-g.offsetLeft;oy=e.clientY-g.offsetTop;e.preventDefault()});
+  g.addEventListener('pointermove',e=>{if(!dragging)return;g.style.left=(e.clientX-ox)+'px';g.style.top=(e.clientY-oy)+'px'});
+  g.addEventListener('pointerup',()=>{if(!dragging)return;dragging=false;g.classList.remove('dragging');g.style.zIndex='';
+    const t=$('#ico-papelera').getBoundingClientRect(),r=g.getBoundingClientRect();
+    if(r.left<t.right&&r.right>t.left&&r.top<t.bottom&&r.bottom>t.top)toTrash(g)});
+}
+function flee(g,mx,my){
+  const d=$('#desk'),W=d.clientWidth-100,Hh=d.clientHeight-90;let x,y,k=0;
+  do{x=110+Math.random()*(W-110);y=10+Math.random()*(Hh-10);k++}while(Math.hypot(x+43-mx,y+40-my)<260&&k<20);
+  g.style.left=x+'px';g.style.top=y+'px';sSqueak();
+  if(Date.now()-lastFleeSay>9000){lastFleeSay=Date.now();say(rnd(['¡Demasiado lento! 🐌','¡Por aquí! ¡No, por aquí! 😜','Ni con un ratón gaming me pilláis.','¿Me buscabais? 💨','Atraparme así es imposible. Haría falta CONGELARME... ¡ups!']))}
+}
+document.addEventListener('pointermove',e=>{
+  const g=$('#gicon');if(!g||S.frozen||dragging)return;
+  const r=g.getBoundingClientRect();
+  if(Math.hypot(e.clientX-(r.left+r.width/2),e.clientY-(r.top+r.height/2))<105)flee(g,e.clientX,e.clientY);
+});
+function toTrash(g){
+  S.trashed=true;save();g.remove();
+  seq([[800,.06],[600,.06],[400,.06],[200,.2]],'triangle',.06);
+  $('#ico-papelera .ico').textContent='🗑️';updateBadges();
+  if(wins.papelera)wins.papelera.refresh();
+  angry();say('¡Eh! ¡¿Qué hago en la PAPELERA?! ¡Sacadme de aquí! ¡Y ni se os ocurra vaciarla! 😱',8000);
+}
+
+/* =====================================================================
+   FINAL, PISTAS Y MODO PROFESOR
+   ===================================================================== */
+function finalCode(team,T,hn){return T.toString(36).toUpperCase()+'-'+hn+'-'+h('fin|'+norm(team)+'|'+T+'|'+hn).slice(0,4).toUpperCase()}
+function win(){
+  if(S.won)return;
+  S.end=elapsed();S.won=true;save();
+  const g=$('#glitchy');say('¡NOOOOOooooo...! 💀',3000);g.classList.add('poof');
+  sWin();confetti();setTimeout(()=>{g.style.display='none';showWin()},1200);
+}
+function showWin(){
+  const code=finalCode(S.team,S.end,S.hints);
+  modal('🏆 ¡SISTEMA LIBERADO!',`<div style="text-align:center"><div style="font-size:46px">🎉🖥️🎉</div>
+  <p style="font-size:16px"><b>¡Glitchy ha sido eliminado!</b><br>Las notas del trimestre están a salvo. El profe os debe un café. ☕</p>
+  <p>Equipo: <b>${esc(S.team)}</b><br>Tiempo: <b>${fmt(S.end)}</b> ${S.hints?`(incluye ${S.hints} pista${S.hints>1?'s':''}, +${S.hints*2} min)`:'(¡sin pistas!)'}${S.end>LIMIT?'<br><span style="color:#c00">Fuera de tiempo</span>':''}</p>
+  <p>Código para entregar al profe:</p><div class="code">${code}</div></div>`,[['Copiar código',()=>{navigator.clipboard&&navigator.clipboard.writeText(code);return false},true],['Cerrar',null]]);
+}
+function confetti(){const em=['🎉','🎊','⭐','💾','🖥️','✨','🏆'];for(let i=0;i<60;i++){const c=document.createElement('div');c.className='confetti';c.textContent=rnd(em);c.style.left=Math.random()*100+'vw';c.style.animationDuration=(2+Math.random()*3)+'s';c.style.animationDelay=Math.random()*1.5+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),6000)}}
+
+function hintText(){
+  if(!S.login)return 'El <b>Terminal</b> pide la contraseña del profe. En el <b>Correo</b>, Jefatura explica cómo está formada (mascota + año). El nombre del perro está en una foto de la <b>Papelera</b> y el año, en un correo antiguo de <b>Secretaría</b>.';
+  if(!S.C)return 'En el <b>Terminal</b>, <code>ls</code> no lo enseña todo. Leed <code>readme.txt</code>: los archivos ocultos empiezan por punto (<code>ls -a</code>) y se decodifican con <code>base64 -d archivo</code>.';
+  if(!S.A)return '<b>Notas.txt</b> dice que la primera fila del <b>Buscaminas</b> son bits. Haced explotar una mina (o ganad) y leed la primera fila de izquierda a derecha: 💣 = 1, vacío = 0. Pasad el número binario a <b>decimal</b>.';
+  if(!S.B)return 'En <b>Paint</b> el dibujo está pintado blanco sobre blanco. Coged el <b>bote de pintura</b> 🪣 y un color oscuro y haced clic en el fondo. Lo que aparece está en <b>hexadecimal</b>, pero el antivirus quiere <b>decimal</b>.';
+  if(!S.av)return '¡Ya tenéis los tres códigos! Id al <b>Antivirus</b> y metedlos cada uno en su candado.';
+  if(!S.frozen)return 'Glitchy huye del ratón. Hay que <b>congelar su proceso</b> desde el Terminal: buscad su PID con <code>ps</code> y enviadle la señal STOP: <code>kill -STOP PID</code> (<code>man kill</code> os lo explica).';
+  if(!S.trashed)return 'Glitchy está congelado ❄️. <b>Arrastrad su icono</b> hasta la <b>Papelera</b> del escritorio.';
+  return 'Abrid la <b>Papelera</b> y pulsad <b>Vaciar papelera</b>. ¡Adiós, Glitchy!';
+}
+function askHint(){
+  if(S.won)return;
+  modal('💡 ¿Pedir una pista?',`Cada pista <b>suma ${PENALTY/60} minutos</b> a vuestro tiempo final.<br>Pistas usadas hasta ahora: <b>${S.hints}</b>`,
+   [['Sí, quiero una pista',()=>{S.hints++;S.pen+=PENALTY;save();setTimeout(()=>modal('💡 Pista',hintText()),50);setTimeout(()=>say('¿Pidiendo ayuda? Qué vergüenza... 😂 +2 minutos para mí.'),600)}],['Mejor no',null]]);
+}
+
+async function profeMode(){
+  modal('🎓 Modo profesor','Contraseña del profesor:<br><br><input id="ppw" class="i98" type="password" style="width:100%"><div id="pperr" style="color:#c00;margin-top:6px"></div>',
+   [['Entrar',()=>{const v=$('#ppw').value;if(!chk(v,H.profe)){$('#pperr').textContent='Contraseña incorrecta';sBad();return false}setTimeout(()=>profePanel(norm(v)),30)}],['Cancelar',null]],
+   m=>{const i=$('#ppw',m);i.focus();i.onkeydown=e=>{if(e.key==='Enter')$('.btns button',m).click()}});
+}
+function profePanel(pw){
+  let sol='';try{sol=decrypt(SOL,pw)}catch(e){sol='(error)'}
+  modal('🎓 Panel del profesor',`<b>Soluciones</b><div class="sol sunken2">${esc(sol)}</div>
+  <br><b>Verificar código de un equipo</b><div class="lrow" style="margin-top:6px"><input id="vteam" class="i98" placeholder="Equipo"><input id="vcode" class="i98" placeholder="Código"></div><div id="vres" style="margin-top:6px;font-weight:bold"></div>
+  <br><b>Partida en este navegador:</b> ${S.team?esc(S.team)+' · '+fmt(elapsed())+' · '+S.hints+' pistas':'ninguna'}`,
+  [['Verificar',()=>{const t=$('#vteam').value,c=$('#vcode').value.trim().toUpperCase(),p=c.split('-');const r=$('#vres');
+      if(p.length!==3){r.style.color='#c00';r.textContent='Formato no válido';return false}
+      const T=parseInt(p[0],36),hn=parseInt(p[1],10);
+      if(finalCode(t,T,hn)===c){r.style.color='#080';r.textContent='✅ Válido · Tiempo '+fmt(T)+' · '+hn+' pistas'+(T>LIMIT?' · fuera de tiempo':'')}
+      else{r.style.color='#c00';r.textContent='❌ Código no válido para ese equipo'}return false},true],
+   ['+5 min a la partida',()=>{if(!S.team||S.won)return false;S.pen-=300;save();tick();return false},true],
+   ['Reiniciar partida',()=>{if(confirmReset()){try{localStorage.removeItem(KEY)}catch(e){}location.reload()}return false},true],
+   ['Cerrar',null]]);
+}
+let resetArmed=false;
+function confirmReset(){if(resetArmed)return true;resetArmed=true;const r=$('#vres');if(r){r.style.color='#c00';r.textContent='Pulsa otra vez «Reiniciar partida» para confirmar (se borra el progreso).'}setTimeout(()=>resetArmed=false,4000);return false}
+
+/* =====================================================================
+   ESCRITORIO, MENÚ, TEMPORIZADOR
+   ===================================================================== */
+const APPS={
+  mipc:{title:'Mi PC',icon:'🖥️',w:440,build:buildMiPC},
+  docs:{title:'Mis documentos',icon:'📁',w:460,h:250,build:buildDocs},
+  papelera:{title:'Papelera',icon:'🗑️',w:400,build:buildPapelera},
+  correo:{title:'Correo',icon:'✉️',w:720,h:420,build:buildCorreo},
+  notas:{title:'Notas.txt',icon:'📝',w:440,cls:'plain',build:b=>{b.innerHTML='<pre>'+esc(NOTAS)+'</pre>'}},
+  terminal:{title:'Terminal',icon:'⌨️',w:620,h:380,build:buildTerminal},
+  paint:{title:'Paint',icon:'🎨',w:480,build:buildPaint},
+  minas:{title:'Buscaminas',icon:'💣',w:260,build:buildMines},
+  av:{title:'Antivirus 98',icon:'🛡️',w:460,build:buildAV},
+};
+function openApp(id){openWin(id,APPS[id]);if(id==='av'&&!S.av&&!S.A&&!S.B&&!S.C)setTimeout(()=>say('Tres candados. Tres. Y cada código está escondido en un programa distinto. Suerte. 🍀'),500)}
+function buildDesktop(){
+  const ic=$('#icons');
+  ic.innerHTML=Object.entries(APPS).map(([id,a])=>`<div class="icon" id="ico-${id}" data-id="${id}" tabindex="0"><div class="ico">${a.icon}</div><span>${a.title}</span></div>`).join('');
+  $$('.icon',ic).forEach(el=>{
+    el.addEventListener('click',e=>{$$('.icon',ic).forEach(x=>x.classList.remove('sel'));el.classList.add('sel');if(matchMedia('(pointer:coarse)').matches)openApp(el.dataset.id)});
+    el.addEventListener('dblclick',()=>openApp(el.dataset.id));
+    el.addEventListener('keydown',e=>{if(e.key==='Enter')openApp(el.dataset.id)});
+  });
+  $('#desk').addEventListener('pointerdown',e=>{if(e.target.id==='desk'||e.target.id==='icons')$$('.icon',ic).forEach(x=>x.classList.remove('sel'));$('#startmenu').classList.remove('open')});
+  $('#smitems').innerHTML=Object.entries(APPS).map(([id,a])=>`<div class="item" data-id="${id}">${a.icon} ${a.title}</div>`).join('')+
+   '<hr><div class="item" data-x="hint">💡 Pedir pista</div><div class="item" data-x="profe">🎓 Modo profesor</div><hr><div class="item" data-x="off">⏻ Apagar el equipo...</div>';
+  $('#smitems').onclick=e=>{const it=e.target.closest('.item');if(!it)return;$('#startmenu').classList.remove('open');
+    if(it.dataset.id)openApp(it.dataset.id);
+    else if(it.dataset.x==='hint')askHint();
+    else if(it.dataset.x==='profe')profeMode();
+    else if(it.dataset.x==='off'){glitch();sBad();angry();say('¿Apagar? Si me apagáis, me llevo las notas conmigo al más allá. 👻 Buen intento.')}};
+  $('#startbtn').onclick=e=>{e.stopPropagation();sClick();$('#startmenu').classList.toggle('open')};
+  $('#hintbtn').onclick=askHint;
+  $('#mute').onclick=()=>{muted=!muted;$('#mute').textContent=muted?'🔇':'🔊'};
+  const gl=$('#glitchy');gl.innerHTML=GSVG();gl.onclick=()=>{angry();say(rnd(TAUNTS))};
+  updateBadges();
+}
+function updateBadges(){
+  const un=MAILS.filter(m=>!S.read.includes(m.id)).length;const c=$('#ico-correo');
+  if(c){let b=$('.badge',c);if(un){if(!b){b=document.createElement('span');b.className='badge';c.appendChild(b)}b.textContent=un}else if(b)b.remove()}
+  const av=$('#ico-av');if(av)$('span',av).textContent=S.av?'Antivirus 98':'Antivirus 98 (secuestrado)';
+  const p=$('#ico-papelera');if(p)$('span',p).textContent=S.trashed?'Papelera (1 virus)':'Papelera';
+}
+function tick(){
+  const now=new Date();$('#clock').textContent=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+  if(!S.team)return;
+  const rem=LIMIT-elapsed(),t=$('#timer');
+  t.className='';
+  if(S.won)t.textContent='✔ '+fmt(S.end);
+  else if(rem>=0){t.textContent='⏱ '+fmt(rem);if(rem<300)t.className='low'}
+  else{t.textContent='+'+fmt(-rem);t.className='over'}
+  if(!S.won&&rem<=0&&!S.timeout){S.timeout=true;save();glitch();sBoom();angry();
+    modal('⏰ ¡Tiempo agotado!','<div style="text-align:center"><div style="font-size:44px">💀📉</div><p><b>Glitchy ha empezado a borrar las notas...</b></p><p>Pero aún podéis terminar la misión. El tiempo seguirá contando y quedará marcado como <i>fuera de tiempo</i>.</p></div>',[['¡Seguimos!',null]]);
+    say('¡Se acabó el tiempo! Borrando notas... 3%... 5%... 😈 ¡Jajaja!')}
+}
+function showDesktop(){
+  $('#boot').style.display='none';$('#login').style.display='none';
+  $('#desk').style.display='block';$('#taskbar').style.display='flex';$('#glitchy').style.display=S.won?'none':'block';
+  buildDesktop();if(S.av&&!S.trashed)spawnG();
+  tick();setInterval(tick,1000);setTimeout(tauntLoop,45000);
+}
+
+/* ---------- arranque ---------- */
+function boot(){
+  load();
+  if(S.team){showDesktop();if(S.won)setTimeout(showWin,300);else setTimeout(()=>say('Ah, habéis vuelto. Os estaba esperando... 😈'),800);return}
+  const lines=['ProfeBIOS v4.51PG, (C) 1998 Departamento de Informática','','Comprobando memoria: 65536K OK','Detectando unidad A: ........ disquete «Prácticas 2003»','Detectando unidad C: ........ 2 GB (98% exámenes sin corregir)','',"Cargando ProfeOS 98...",'','ADVERTENCIA: se ha detectado un proceso desconocido: glitchy.exe','ADVERTENCIA: el antivirus no responde','ADVERTENCIA: ¿por qué hay un virus sonriéndome?',''];
+  let i=0;const bios=$('#bios');
+  const step=()=>{if(i<lines.length){const d=document.createElement('div');d.textContent=lines[i];if(lines[i].startsWith('ADVERTENCIA'))d.style.color='#f55';bios.appendChild(d);i++;setTimeout(step,i>8?380:170)}
+    else setTimeout(()=>{$('#boot').style.display='none';$('#login').style.display='flex';$('#team').focus()},700)};
+  step();
+  $('#boot').onclick=()=>{i=lines.length};
+}
+function startGame(){
+  const t=$('#team').value.trim();
+  if(!t){$('#team').focus();$('#team').classList.add('shake');setTimeout(()=>$('#team').classList.remove('shake'),500);return}
+  Object.assign(S,DEF,{team:t,start:Date.now(),read:[]});save();
+  sStart();showDesktop();
+  setTimeout(()=>say('¡Hola, humanos! Soy <b>Glitchy</b> 😈 y este PC ahora es MÍO. Tenéis 45 minutos antes de que borre TODAS las notas del trimestre. Muajajaja.',9000),1200);
+  setTimeout(()=>say('Ah, y ni se os ocurra mirar el correo del profe. Ni la papelera. Ni nada. (Doble clic en los iconos, por cierto. No es que quiera ayudaros.)',9000),10800);
+}
+$('#startgame').onclick=startGame;
+$('#team').onkeydown=e=>{if(e.key==='Enter')startGame()};
+$('#profelink').onclick=e=>{e.preventDefault();profeMode()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#modal').classList.contains('open'))closeModal()});
+boot();
+</script>
+</body>
+</html>
