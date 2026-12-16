@@ -13,5 +13,25 @@
     "fecha": "2026-12",
     "dificultad": "Media",
     "jugadores": "2-4"
+  },
+  {
+    "id": "operacion-trineo",
+    "titulo": "Operación Trineo",
+    "descripcion": "Krampus.exe ha hackeado el Polo Norte: la lista de niños buenos está corrupta, la cinta de regalos está en bucle infinito y el trineo, bloqueado. Reparad los talleres y salvad la Navidad.",
+    "emoji": "🛷",
+    "modulos": [
+      "Programación",
+      "Lenguajes de Marcas",
+      "Sistemas",
+      "Ciberseguridad"
+    ],
+    "duracion": "45 min",
+    "fecha": "2026-12-16",
+    "dificultad": "Fácil",
+    "jugadores": "2-4",
+    "colores": [
+      "#9f1239",
+      "#14532d"
+    ]
   }
 ]
