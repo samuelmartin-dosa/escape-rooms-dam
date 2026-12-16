@@ -7,6 +7,7 @@ Colección de escape rooms en HTML y JavaScript para los alumnos de DAM. Cada sa
 | Sala | Carpeta | Duración |
 |------|---------|----------|
 | 🖥️ Atrapados en el PC del profe | [`profeos-98/`](profeos-98/) | 45 min |
+| 🛷 Operación Trineo (Navidad) | [`operacion-trineo/`](operacion-trineo/) | 45 min |
 
 ## Cómo añadir una sala nueva
 
