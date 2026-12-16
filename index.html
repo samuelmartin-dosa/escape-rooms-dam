@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Escape Rooms DAM</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#0f172a;color:#e2e8f0;min-height:100vh}
+header{padding:56px 24px 28px;text-align:center}
+h1{margin:0;font-size:clamp(30px,5vw,48px);letter-spacing:-.5px}
+h1 span{color:#38bdf8}
+header p{color:#94a3b8;margin:10px 0 0;font-size:17px}
+main{max-width:1100px;margin:0 auto;padding:16px 24px 60px;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px}
+.card{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:22px;display:flex;flex-direction:column;gap:10px;text-decoration:none;color:inherit;transition:transform .15s,border-color .15s}
+.card:hover{transform:translateY(-4px);border-color:#38bdf8}
+.emoji{font-size:44px}
+.card h2{margin:0;font-size:20px}
+.card p{margin:0;color:#94a3b8;line-height:1.5;font-size:14px;flex:1}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{background:#0f172a;border:1px solid #334155;border-radius:999px;padding:3px 10px;font-size:12px;color:#cbd5e1}
+.play{margin-top:6px;background:#38bdf8;color:#0f172a;font-weight:700;text-align:center;padding:10px;border-radius:8px}
+.empty{grid-column:1/-1;text-align:center;color:#64748b}
+footer{text-align:center;color:#475569;font-size:13px;padding:0 0 30px}
+</style>
+</head>
+<body>
+<header>
+  <h1>🔐 Escape Rooms <span>DAM</span></h1>
+  <p>Elige una sala, forma tu equipo y que empiece la cuenta atrás.</p>
+</header>
+<main id="list"><p class="empty">Cargando salas...</p></main>
+<footer>Desarrollo de Aplicaciones Multiplataforma</footer>
+<script>
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+fetch('rooms.json',{cache:'no-store'}).then(r=>r.json()).then(rooms=>{
+  const el=document.getElementById('list');
+  if(!rooms.length){el.innerHTML='<p class="empty">Todavía no hay salas.</p>';return}
+  el.innerHTML=rooms.map(r=>`<a class="card" href="${esc(r.id)}/">
+    <div class="emoji">${esc(r.emoji||'🔐')}</div>
+    <h2>${esc(r.titulo)}</h2>
+    <p>${esc(r.descripcion||'')}</p>
+    <div class="tags">${r.duracion?`<span class="tag">⏱ ${esc(r.duracion)}</span>`:''}${(r.modulos||[]).map(m=>`<span class="tag">${esc(m)}</span>`).join('')}</div>
+    <div class="play">Jugar ▶</div></a>`).join('');
+}).catch(()=>{document.getElementById('list').innerHTML='<p class="empty">No se pudo cargar la lista de salas.</p>'});
+</script>
+</body>
+</html>
