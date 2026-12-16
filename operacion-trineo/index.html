@@ -90,14 +90,6 @@ input,select,textarea{font:inherit}
 .reward b{font:900 26px var(--mono);color:var(--gold);letter-spacing:3px;display:block;margin-top:4px}
 @keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.05)}}
 
-/* JSON */
-#jsonta{width:100%;height:270px;resize:vertical;background:#050b1c;color:#e2e8f0;border:2px solid var(--line);border-radius:12px;padding:12px;font:14px/1.5 var(--mono);outline:none;tab-size:2}
-#jsonta:focus{border-color:var(--ice)}
-.kids{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.kid{padding:7px 12px;border-radius:10px;background:rgba(255,255,255,.08);font-weight:600}
-.kid.g{background:rgba(22,163,74,.25);border:1px solid #22c55e}
-.kid.b{opacity:.55;text-decoration:line-through}
-
 /* BELT */
 .codebox{background:#050b1c;border:2px solid var(--line);border-radius:12px;padding:14px;font:15px/1.8 var(--mono);overflow:auto;white-space:pre}
 .codebox select{background:#1e293b;color:var(--gold);border:1px solid var(--gold);border-radius:6px;font:inherit;padding:1px 4px}
@@ -116,36 +108,6 @@ input,select,textarea{font:inherit}
 .belt.crazy .smoke{display:flex;animation:blink .3s infinite}
 .packed{margin-top:10px;font:700 16px var(--mono);min-height:24px}
 
-/* LIGHTS */
-.tree{display:flex;flex-direction:column;align-items:center;margin:4px auto 18px}
-.star{font-size:40px;filter:grayscale(1) brightness(.6);transition:filter .6s}
-.star.on{filter:none;animation:spin 3s linear infinite}
-@keyframes spin{50%{transform:scale(1.2)}}
-.tier{height:0;border-left:solid transparent;border-right:solid transparent;border-bottom:solid #14532d;transition:border-color .6s;margin-top:-6px}
-.tier.on{border-bottom-color:#22c55e}
-.trunk{width:26px;height:18px;background:#78350f}
-.bulbs{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-.bulb{display:flex;flex-direction:column;align-items:center;gap:6px}
-.bulb button{width:52px;height:64px;border-radius:50% 50% 45% 45%;border:3px solid #334155;background:#1e293b;transition:all .2s;position:relative}
-.bulb button:before{content:"";position:absolute;top:-10px;left:50%;transform:translateX(-50%);width:16px;height:10px;background:#94a3b8;border-radius:3px}
-.bulb button.on{border-color:#fde68a;box-shadow:0 0 22px var(--bc),0 0 50px var(--bc);background:var(--bc)}
-.bulb span{font:700 12px var(--mono);color:#94a3b8}
-.target{text-align:center;font-size:18px;margin:6px 0 14px}
-.target b{color:var(--gold);font-family:var(--mono)}
-.rounds{display:flex;justify-content:center;gap:8px;margin-bottom:12px}
-.rounds i{width:14px;height:14px;border-radius:50%;background:#334155}
-.rounds i.on{background:var(--gold);box-shadow:0 0 10px var(--gold)}
-
-/* CIPHER */
-.cipher{font:700 18px/1.7 var(--mono);background:#050b1c;border:2px solid var(--line);border-radius:12px;padding:16px;letter-spacing:2px;word-break:break-word}
-.cipher.dec{color:var(--gold);min-height:70px}
-.wheel{display:flex;align-items:center;gap:14px;margin:16px 0;flex-wrap:wrap}
-.wheel input[type=range]{flex:1;accent-color:var(--red);min-width:200px}
-.wheel b{font:900 26px var(--mono);color:var(--ice);min-width:60px;text-align:center}
-.abc{font:13px var(--mono);color:#94a3b8;overflow:auto;white-space:nowrap;background:rgba(0,0,0,.25);border-radius:10px;padding:8px}
-.abc div span{display:inline-block;width:18px;text-align:center}
-.abc .t span{color:var(--gold)}
-
 /* SLEIGH */
 .locks{display:grid;gap:10px}
 .lock{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:rgba(255,255,255,.06);border:2px solid var(--line);flex-wrap:wrap}
@@ -158,6 +120,30 @@ input,select,textarea{font:inherit}
 #fly .sl{position:absolute;font-size:60px;white-space:nowrap;left:-420px;top:60%;animation:flyby 4.2s ease-in forwards}
 @keyframes flyby{0%{left:-420px;top:70%}60%{top:30%}100%{left:110vw;top:8%}}
 
+.sub3{margin:6px 0 4px;font-size:18px;color:var(--gold)}
+.obar{display:flex;align-items:center;gap:12px;background:#714b67;padding:9px 14px;border-radius:12px 12px 0 0;font-size:14px}
+.obar .ou{margin-left:auto;opacity:.85}
+.oticket{background:#f8f5f7;color:#2b2b2b;padding:14px 16px;border-radius:0 0 12px 12px;margin-bottom:14px}
+.oticket .oth{font-size:12px;color:#714b67;font-weight:700;margin-bottom:6px}.oticket .oth span{color:#666;font-weight:400}
+.oticket p{margin:0 0 8px;line-height:1.5}.oticket small{color:#714b67;font-weight:700}
+.ogrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
+.oapp{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:14px;padding:12px 6px;color:#fff;display:flex;flex-direction:column;align-items:center;gap:8px;font-weight:600;font-size:13px;transition:transform .15s,background .15s}
+.oapp:hover{transform:translateY(-3px);background:rgba(255,255,255,.12)}
+.oapp span{width:50px;height:50px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:26px;box-shadow:0 4px 10px rgba(0,0,0,.3)}
+.oletters{display:flex;justify-content:center;gap:8px;margin-top:16px}
+.oletters span{width:42px;height:50px;border-radius:10px;border:2px dashed var(--line);display:flex;align-items:center;justify-content:center;font:900 24px var(--mono);color:#64748b}
+.oletters span.on{border:2px solid var(--gold);color:var(--gold);background:rgba(251,191,36,.1);animation:pop .4s}
+.lanes{display:grid;gap:8px;margin-top:12px}
+.lane{display:flex;gap:14px;align-items:center;background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-family:var(--mono);font-size:14px}
+.lane b{min-width:90px;font-family:system-ui}
+.semi{width:54px;background:#1e293b;color:var(--gold);border:1px solid var(--gold);border-radius:6px;font:inherit;text-align:center}
+.oven{display:flex;align-items:center;gap:20px;margin-top:14px;flex-wrap:wrap}
+.queue{font-size:28px;min-height:40px;min-width:200px}
+.trays{display:flex;gap:8px;background:#7c2d12;padding:12px;border-radius:12px;border:3px solid #431407;box-shadow:inset 0 0 20px #f97316}
+.trays span{width:56px;height:44px;border-radius:6px;background:#292524;display:flex;align-items:center;justify-content:center;font-size:26px}
+.trays span.burn{background:#991b1b;animation:blink .3s infinite}
+.console{margin-top:12px;background:#000;border:2px solid var(--line);border-radius:12px;padding:12px;font:14px/1.6 var(--mono);color:#cbd5e1;min-height:60px}
+.console .sl{color:var(--gold);font-weight:700}
 /* MODAL */
 #modal{position:fixed;inset:0;z-index:9;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.6);padding:14px}
 #modal.open{display:flex}
@@ -168,7 +154,7 @@ input,select,textarea{font:inherit}
 .sol{background:rgba(0,0,0,.35);padding:10px;border-radius:10px;font:12px/1.6 var(--mono);white-space:pre-wrap;max-height:36vh;overflow:auto}
 .confetti{position:fixed;top:-40px;font-size:28px;z-index:10;pointer-events:none;animation:cf linear forwards}
 @keyframes cf{to{transform:translateY(110vh) rotate(600deg)}}
-@media(max-width:600px){#kbub{right:12px;bottom:110px;max-width:80vw}#ebub{left:12px;bottom:100px;max-width:80vw}#krampus{width:70px;height:70px}#elf{width:64px;height:64px}.bulb button{width:38px;height:48px}.st.sleigh{flex-direction:column;text-align:center}}
+@media(max-width:600px){#kbub{right:12px;bottom:110px;max-width:80vw}#ebub{left:12px;bottom:100px;max-width:80vw}#krampus{width:70px;height:70px}#elf{width:64px;height:64px}.st.sleigh{flex-direction:column;text-align:center}}
 </style>
 </head>
 <body>
@@ -181,7 +167,7 @@ input,select,textarea{font:inherit}
   <div class="ttl">Operación <span>Trineo</span> 🛷</div>
   <div class="story">
     <p>Es 24 de diciembre en el Polo Norte y todo va fatal. <b>Krampus.exe</b>, un virus con cuernos y muy mala leche, se ha colado en los servidores de la fábrica de juguetes.</p>
-    <p>Ha <b>corrompido la lista de niños buenos</b>, ha metido la cinta de empaquetado en un <b>bucle infinito</b>, ha apagado las luces del árbol y ha <b>bloqueado el trineo</b> con cuatro códigos.</p>
+    <p>Ha desordenado el <b>Odoo de Papá Noel</b>, ha metido la cinta de empaquetado en un <b>bucle infinito</b>, ha dejado a los elfos-hilo <b>bloqueados</b> y ha <b>cerrado el trineo</b> con cuatro códigos.</p>
     <p>Bit, el elfo becario, os ha llamado porque sois de DAM. Si el trineo no despega antes de medianoche, <b>este año no hay regalos</b>.</p>
   </div>
   <ul class="rules">
@@ -213,20 +199,20 @@ input,select,textarea{font:inherit}
 
 <script>
 'use strict';
-const LIMIT=45*60,PENALTY=120,KEY='polonorte_save';
+const LIMIT=45*60,PENALTY=120,KEY='polonorte_v2';
 const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
 const norm=v=>String(v).trim().toLowerCase().replace(/\s+/g,'');
 function h(s){let x=0x811c9dc5;for(const c of s){x^=c.codePointAt(0);x=Math.imul(x,0x01000193)>>>0}return x.toString(16).padStart(8,'0')}
 const chk=(v,hash)=>h('pn#'+norm(v))===hash;
-const H={A:'54af1fa9',B:'85dad6f2',C:'7ea048d8',D:'edd4f2ff',profe:'c493d562'};
-const SOL='JwAACRYbQQoKUx8ATCkaGhUPT1s5MiMrWlNBWk8WARMDFxYaa05PXlMHDQkHCEENAB4SQRgXEhpBFU0dHAwOFxZLW05NOwYGA0dfSU9AQQ55QUxIUwoNDxkWUxIFC1MKDgMGHx8AH19TBw4DDQEWQUFbU0sPAQIRAQROb1NJTE4MHB4IAAkSGkEdBh4DDQkWSUlGIhoQEhJLRV5XQUwjBhAAH0d5SUFDTxAcDA1FAAYDHA4dBwRMEQEIEk4KH1Oi1gkHAAwBTxwRCwkRHElJKwEJHEhmRVMqot0LGhQOTCRTVEEgJjYlJExNPQwTCw5fUygaptIHTU4qBRJNTDMWGwBCTzYdGwNMeWM1DwMfFhNMARZJJAMfEgIUCRESDQ5ORxUcE0VfUwBBUk8BFgYNCRwaTwIKHRQVBEVISQhFRHlTQS+mwA0ICQBTMUFRRUJbU1tleScAAAkWG0EKClM/FA8AAElJDAYdEhMFClpTQVxaU05BXFVDWFBeX0JTo9tFQxFRLU9OU1FcVUNYUF5fU7HWTEI9TkFTT0RLQVFFQ1hRXl5CQlFmRVMqot0LGhQOTCZTVEErPCchJCApMmNrLQodBxMDRRcMQS0AHgYPBQYSCggBARYAQUQmsMASDx1aSUEIAAAZDQ8VEh4ICQsHBkFZZVNTQykpUyouKiY0PEEoRTY6QS0gPjY1LUtdR0NOTzCw0ggMFAZBKk9OUyIjKDY9IGRlJwEIAgAcU0EHAQcBDggQEAATTi5fUyNARTBJGE4rUwpBHBAfGgAcTzc2MjwgNCgzQA==';
+const H={A:'8fd5d187',B:'85dad6f2',C:'6c03e4dc',D:'edd4f2ff',profe:'c493d562'};
+const SOL='Ng1MKhcGDk4LFlMxDRWwyEEgABYfQUQ2NCxIVE8SAxFMBhwbEwsMBxJBHAQBCEENDhcSQRgMEAIEGmVTUyI+KFOr1k4mHQUEAhESGwgBT7HEQS8KHhkTDxxTsdZMIxILEwcMEhAIr9YdSaPZTyAaFQUKUx4EDGVTUyKv1hcABgFPMlNcTDc2Jy49ZXknAAAJFhtBCgpTNgwcBAIcBBoOFxxBRAMcG0ELAVM5ABoEWlNBB09PUxMJAhIFDh1BHxYPCxEbSVpOBlhYa0xFMKrSCgYUHEEuRU5JUFxdRnlrOAQfBQQcTxcWQQAKAEkkAgkcAEFENSA5TU4HGh8OH0xJY0FOXlpTJAADHElTVE8ACg8PDQEGDwcVFhdJHAQDDA1HTwpTBQkLBxsOThwKHQIEFxwHCBQKF1sCBQsHCEhOT1seCB8IHEkOHAsWHUEdEBZJBAJPNh8HA0VCQGtOT0FaQQIABEkyCwISAwkDFxZBUkdlU1Mir9YXAAYBTzBTXEwiMiUtKzsyeWshEBYFDQtPFxZBLwQBDgBORyMgMUBFGwANARxaSUEfERIbFUZGU1hBCQkVBlBABRwaD0RMSEkEAgkcQU8GChoHSUdUeVNBL6bADQgJAFM3QVFFMCYsKzsyeWs4FxoHBAFVUxoPGBccDRQNBgFTIEBFMUVBLU8KUyVMHFMZFAIcEgFBKCAgOSQpLiFd';
 function decrypt(b64,key){const bin=atob(b64),k=new TextEncoder().encode(key),o=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)o[i]=bin.charCodeAt(i)^k[i%k.length];return new TextDecoder().decode(o)}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmt=s=>{s=Math.max(0,Math.floor(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
 const rnd=a=>a[Math.random()*a.length|0];
 
 /* ---------- estado ---------- */
-const DEF={team:'',start:0,pen:0,hints:0,json:false,belt:false,lights:0,cipher:false,A:false,B:false,C:false,D:false,won:false,end:0,timeout:false};
+const DEF={team:'',start:0,pen:0,hints:0,odoo:0,belt:false,hilos:0,join:false,A:false,B:false,C:false,D:false,won:false,end:0,timeout:false};
 let S={...DEF};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&d.team)S={...DEF,...d}}catch(e){}
@@ -256,7 +242,7 @@ let kT,eT;
 function ksay(t,ms){if(S.won)return;const b=$('#kbub');b.innerHTML='<b>Krampus.exe:</b> '+t;b.style.display='block';clearTimeout(kT);kT=setTimeout(()=>b.style.display='none',ms||Math.max(4500,t.length*65));tone(180,.08,'sawtooth',.03);tone(140,.1,'sawtooth',.03,.09)}
 function esay(t,ms){const b=$('#ebub');b.innerHTML='<b>Bit:</b> '+t;b.style.display='block';clearTimeout(eT);eT=setTimeout(()=>b.style.display='none',ms||Math.max(4500,t.length*60));tone(1200,.05,'sine',.03);tone(1500,.05,'sine',.03,.06)}
 function angry(){const k=$('#krampus');k.classList.remove('angry');void k.offsetWidth;k.classList.add('angry')}
-const KT=['Ho, ho, ¡NO! 😈 Este año los regalos me los quedo yo.','¿Elfos programadores? Ja. Programan en Scratch.','He cambiado todas las pilas de los juguetes por pilas gastadas.','Tic, tac... Papá Noel se está poniendo nervioso.','He hackeado el GPS del trineo. Ahora solo va a Albacete.','¿Sabíais que el turrón duro es obra mía? Muajaja.','Vuestro código tiene más bugs que adornos tiene el árbol.','Un villancico más y desinstalo la Navidad entera. 🎶🙉'];
+const KT=['Ho, ho, ¡NO! 😈 Este año los regalos me los quedo yo.','¿Elfos programadores? Ja. Sus hilos se bloquean solos.','He cambiado todas las pilas de los juguetes por pilas gastadas.','Tic, tac... Papá Noel se está poniendo nervioso.','He hackeado el GPS del trineo. Ahora solo va a Albacete.','¿Sabíais que el turrón duro es obra mía? Muajaja.','Vuestro código tiene más bugs que adornos tiene el árbol.','Un villancico más y desinstalo la Navidad entera. 🎶🙉'];
 const ET=['¡Ánimo! Yo llevo tres turnos seguidos y sigo sonriendo... por fuera. 😅','Consejo de becario: leed TODO con calma. Krampus esconde las cosas a la vista.','Si os atascáis, el botón 💡 ayuda... pero Papá Noel cuenta los minutos.','¡Me encanta vuestro equipo! Bueno, me encanta cualquiera que no sea Krampus.'];
 $('#krampus').onclick=()=>{angry();ksay(rnd(KT))};$('#elf').onclick=()=>esay(rnd(ET));
 
@@ -276,54 +262,40 @@ const shake=el=>{el.classList.remove('shake');void el.offsetWidth;el.classList.a
 const reward=(letter,code,extra='')=>`<div class="reward">🔑 Código <b style="display:inline;font-size:18px">${letter}</b> para el trineo:<b>${esc(code)}</b>${extra}</div>`;
 
 /* =====================================================================
-   TALLER 1 · LA LISTA (JSON)
+   TALLER 1 · EL ODOO DE PAPÁ NOEL (SGE)
    ===================================================================== */
-const BROKEN=`{
-  "lista": "Niños buenos 2026",
-  "revisada_por": "Papá Noel",
-  "ninos": [
-    {"nombre": "Nerea", "bueno": true},
-    {"nombre": "Hugo", "bueno": false}
-    {"nombre": "Iván", "bueno": true},
-    {nombre: "Eva", "bueno": true},
-    {"nombre": 'Lucas', "bueno": false},
-    {"nombre": "Vera", "bueno": true},
-    {"nombre": "Enzo", "bueno": true},
-  ]
-}`;
-const KIDS=[['Nerea',true],['Hugo',false],['Iván',true],['Eva',true],['Lucas',false],['Vera',true],['Enzo',true]];
-function kidsHTML(){return '<div class="kids">'+KIDS.map(([n,g])=>`<span class="kid ${g?'g':'b'}">${g?'😇':'😈'} ${n}</span>`).join('')+'</div>'}
+const OAPPS=[['CRM','🤝','#e8505b'],['Ventas','📈','#f4a261'],['Inventario','📦','#2a9d8f'],['Compras','🛒','#457b9d'],['Fabricación','🏭','#6d597a'],['Facturación','🧾','#c9a227'],['Sitio web','🌐','#219ebc'],['Empleados','👥','#6a994e']];
+const TICKETS=[
+ {de:'Elfa Martina (Atención a niños)',t:'Las cartas de los niños entran como <b>oportunidades</b> y queremos seguirlas por etapas en un tablero: recibida → revisada → aprobada.',a:'CRM',l:'R'},
+ {de:'Elfo Bruno (Almacén)',t:'Necesitamos saber cuántos <b>trenes de juguete quedan en el almacén</b> y moverlos de la nave A a la nave B.',a:'Inventario',l:'E'},
+ {de:'Elfa Carla (Aprovisionamiento)',t:'Se acaba el papel de regalo: hay que <b>pedir 500 rollos al proveedor</b> de Laponia y recibirlos.',a:'Compras',l:'N'},
+ {de:'Elfo Dani (Producción)',t:'Queremos <b>planificar la producción</b> de muñecos con su <b>lista de materiales</b> (cabeza, brazos, piernas, lazo).',a:'Fabricación',l:'O'},
+ {de:'Elfa Eva (Comunicación)',t:'Krampus ha cambiado la <b>página de inicio de la web</b> del Polo Norte por una foto suya. Hay que editarla.',a:'Sitio web',l:'S'},
+];
 function taller1(){
-  const solvedHTML=()=>`<p class="lead">✅ ¡La lista vuelve a funcionar! Papá Noel dice que <b>las iniciales de los niños buenos, en orden</b>, forman la contraseña de este taller.</p>${kidsHTML()}`;
-  openPanel(`<h2>📜 Taller de la Lista</h2><p class="lead">Krampus ha corrompido el archivo <span class="code">lista.json</span> y el sistema de Papá Noel no lo puede leer. Arreglad los errores de sintaxis <b>sin borrar a ningún niño ni cambiar si se ha portado bien</b>.</p>
-   <div id="t1">${S.json?solvedHTML():`<textarea id="jsonta" spellcheck="false"></textarea>
-   <div class="row" style="margin-top:10px"><button class="btn g" id="val">▶ Validar JSON</button><button class="btn ghost" id="rst">↺ Restaurar original</button></div><div class="msg" id="jm"></div>`}</div>`,
-  b=>{
-    if(S.json)return;
-    const ta=$('#jsonta',b);ta.value=localStorage.getItem('pn_json')||BROKEN;
-    ta.oninput=()=>{try{localStorage.setItem('pn_json',ta.value)}catch(e){}};
-    ta.onkeydown=e=>{if(e.key==='Tab'){e.preventDefault();const s=ta.selectionStart;ta.setRangeText('  ',s,ta.selectionEnd,'end')}};
-    $('#rst',b).onclick=()=>{ta.value=BROKEN;ta.oninput();sClick()};
-    $('#val',b).onclick=()=>{
-      const m=$('#jm',b);let data;
-      try{data=JSON.parse(ta.value)}catch(e){m.className='msg err';m.textContent='❌ SyntaxError: '+e.message;sBad();shake(ta);if(Math.random()<.5)ksay(rnd(['¡JSON roto, JSON roto! 🎶','Una coma. Solo hace falta UNA coma para fastidiar la Navidad. 😈','¿Comillas simples? Qué valientes.']));return}
-      const list=data&&Array.isArray(data.ninos)?data.ninos:null;
-      const okList=list&&list.length===KIDS.length&&list.every((k,i)=>k&&k.nombre===KIDS[i][0]&&k.bueno===KIDS[i][1]);
-      if(!okList){m.className='msg err';m.textContent='❌ El JSON es válido... ¡pero la lista no es la original! No borréis niños ni cambiéis quién ha sido bueno.';sBad();ksay('Jajaja, ¿borrando niños de la lista? Eso es más propio de mí. 😈');return}
-      S.json=true;save();sOk();sBell();$('#t1',b).innerHTML=solvedHTML();angry();ksay('¡¿Habéis arreglado mi JSON?! Bah, era el más fácil.');esay('¡Genial! Fijaos en los nombres en verde... ¿qué palabra forman sus primeras letras? ❄️');
-    };
-  });
+  const letters=()=>`<div class="oletters">${TICKETS.map((t,i)=>`<span class="${S.odoo>i?'on':''}">${S.odoo>i?t.l:'?'}</span>`).join('')}</div>`;
+  const body=()=>S.odoo>=TICKETS.length?`${letters()}<p class="lead" style="text-align:center">✅ ¡Todas las incidencias resueltas! Las letras de los tickets cerrados forman la contraseña:</p>${reward('A','RENOS')}`:
+   `<div class="obar"><span>☰</span><b>Fábrica del Polo Norte S.L.</b><span class="ou">🧝 Bit (Administrador)</span></div>
+    <div class="oticket"><div class="oth">🎫 Ticket ${S.odoo+1} de ${TICKETS.length} · <span>${TICKETS[S.odoo].de}</span></div><p>${TICKETS[S.odoo].t}</p><small>¿Qué aplicación de Odoo hay que abrir para resolverlo?</small></div>
+    <div class="ogrid">${OAPPS.map(([n,ic,c])=>`<button class="oapp" data-a="${n}"><span style="background:${c}">${ic}</span>${n}</button>`).join('')}</div>
+    ${letters()}<div class="msg" id="om"></div>`;
+  openPanel(`<h2>🗂️ El Odoo de Papá Noel</h2><p class="lead">Krampus ha desordenado el ERP de la fábrica y los elfos no saben qué aplicación usar. Resolved cada ticket abriendo la <b>aplicación de Odoo</b> correcta.</p><div id="t1">${body()}</div>`,
+  b=>{const wire=()=>{const t=$('#t1',b);t.innerHTML=body();if(S.odoo>=TICKETS.length)return;
+      $$('.oapp',t).forEach(btn=>btn.onclick=()=>{const tk=TICKETS[S.odoo],m=$('#om',t);
+        if(btn.dataset.a===tk.a){S.odoo++;save();sOk();if(S.odoo>=TICKETS.length){sBell();angry();ksay('¡Mi caos empresarial perfecto! ¿Quién os ha enseñado lo que es un ERP? 😤')}else esay(rnd(['¡Ticket cerrado! 🎫','¡Bien! Una letra más.','¡Exacto! Esa es la app.']));wire()}
+        else{sBad();shake(btn);m.className='msg err';m.textContent='❌ «'+btn.dataset.a+'» no sirve para esto. Pensad en qué módulo del ERP gestiona esa tarea.';if(Math.random()<.4)ksay(rnd(['¡Jajaja! Instalad todas las apps, a ver si acertáis alguna. 😈','¿Facturación para eso? Y yo soy un reno.']))}})};
+    wire()});
 }
 
 /* =====================================================================
-   TALLER 2 · LA CINTA (bucle)
+   TALLER 2 · LA CINTA (bucle for en Java)
    ===================================================================== */
 const GIFTS=['1','2','2','5'];
 function taller2(){
   openPanel(`<h2>🎁 Taller de Empaquetado</h2><p class="lead">La cinta transportadora está atascada en un <b>bucle infinito</b>. Elegid la condición y el incremento correctos del <span class="code">for</span> para que se empaqueten <b>todos</b> los regalos, ni uno más ni uno menos.</p>
-  <div class="codebox"><span class="kw">const</span> regalos = [<span class="str">"1"</span>, <span class="str">"2"</span>, <span class="str">"2"</span>, <span class="str">"5"</span>];
-<span class="kw">for</span> (<span class="kw">let</span> i = 0; i <select id="cond"><option value="none">  ??  </option><option value="le">&lt;=</option><option value="gt">&gt;</option><option value="lt">&lt;</option><option value="ne">!==</option></select> regalos.length; <select id="upd"><option value="none">  ??  </option><option value="dec">i--</option><option value="zero">i = 0</option><option value="inc">i++</option><option value="two">i += 2</option></select>) {
-  <span class="fn">empaquetar</span>(regalos[i]);   <span class="cm">// mete el regalo en la caja</span>
+  <div class="codebox"><span class="kw">String</span>[] regalos = {<span class="str">"1"</span>, <span class="str">"2"</span>, <span class="str">"2"</span>, <span class="str">"5"</span>};
+<span class="kw">for</span> (<span class="kw">int</span> i = 0; i <select id="cond"><option value="none">  ??  </option><option value="le">&lt;=</option><option value="gt">&gt;</option><option value="lt">&lt;</option><option value="ne">!=</option></select> regalos.length; <select id="upd"><option value="none">  ??  </option><option value="dec">i--</option><option value="zero">i = 0</option><option value="inc">i++</option><option value="two">i += 2</option></select>) {
+    <span class="fn">empaquetar</span>(regalos[i]);   <span class="cm">// mete el regalo en la caja</span>
 }</div>
   <div class="row" style="margin-top:12px"><button class="btn g" id="run">▶ Ejecutar cinta</button></div>
   <div class="belt" id="belt"><div class="box">📦</div><div class="smoke">💨🔥💨</div></div>
@@ -337,14 +309,14 @@ function taller2(){
       const cmp={le:(i,n)=>i<=n,gt:(i,n)=>i>n,lt:(i,n)=>i<n,ne:(i,n)=>i!==n}[c];
       const up={dec:i=>i-1,zero:()=>0,inc:i=>i+1,two:i=>i+2}[u];
       const out=[];let i=0,steps=0,err=null,inf=false;
-      while(cmp(i,GIFTS.length)){if(++steps>9){inf=true;break}const g=GIFTS[i];out.push(g);if(g===undefined){err=true;break}i=up(i)}
+      while(cmp(i,GIFTS.length)){if(++steps>9){inf=true;break}const g=GIFTS[i];out.push(g);if(g===undefined){err=i;break}i=up(i)}
       belt.classList.add('run');
-      for(const g of out){const el=document.createElement('div');el.className='gift';el.style.left='-50px';el.innerHTML='🎁<small>'+(g===undefined?'undefined':g)+'</small>';belt.appendChild(el);await new Promise(r=>setTimeout(r,60));el.style.left=(belt.clientWidth-90)+'px';tone(g===undefined?120:500+out.indexOf(g)*90,.08,'triangle',.05);await new Promise(r=>setTimeout(r,inf?220:720));
+      for(const g of out){const el=document.createElement('div');el.className='gift';el.style.left='-50px';el.innerHTML=(g===undefined?'💥':'🎁')+'<small>'+(g===undefined?'¡ERROR!':g)+'</small>';belt.appendChild(el);await new Promise(r=>setTimeout(r,60));el.style.left=(belt.clientWidth-90)+'px';tone(g===undefined?120:500+out.indexOf(g)*90,.08,'triangle',.05);await new Promise(r=>setTimeout(r,inf?220:720));
         if(g===undefined){el.classList.add('bad');break}el.style.opacity='0';pk.textContent+=g+' '}
       belt.classList.remove('run');
       if(out.length===0){m.className='msg err';m.textContent='😴 La cinta ni se ha movido: la condición es falsa desde el principio (i = 0).';sBad()}
       else if(inf){belt.classList.add('crazy');for(let k=0;k<6;k++)tone(90+k*20,.15,'sawtooth',.05,k*.1);m.className='msg err';m.textContent='🔥 ¡BUCLE INFINITO! La cinta se ha desbocado. (Pulsad Ctrl+C mentalmente)';setTimeout(()=>belt.classList.remove('crazy'),2500);angry();ksay('¡Eso, eso! ¡Más vueltas! Me encantan los bucles infinitos. 🌀')}
-      else if(err){sBad();m.className='msg err';m.textContent='💥 TypeError: no se puede empaquetar undefined (regalos['+(i)+'] no existe).';ksay('¡Un regalo «undefined»! El niño que lo reciba va a flipar. 😂')}
+      else if(err!==null){sBad();m.className='msg err';m.textContent='💥 java.lang.ArrayIndexOutOfBoundsException: Index '+err+' out of bounds for length 4';ksay('¡Excepción! ¡Excepción! La cinta ha explotado. 😂')}
       else if(out.join('')!=='1225'){sBad();m.className='msg err';m.textContent='🤔 La cinta ha parado, pero faltan regalos por empaquetar.'}
       else{m.className='msg ok';m.textContent='✅ ¡Cinta reparada! Todos los regalos empaquetados.';if(!S.belt){S.belt=true;save()}sOk();sBell();$('#brew',b).innerHTML=reward('B','1225','<div style="font-size:13px;margin-top:6px">(¿Os suena la fecha? 🎄)</div>');angry();ksay('¡Mi precioso bucle infinito! 😭');}
       running=false};
@@ -352,50 +324,93 @@ function taller2(){
 }
 
 /* =====================================================================
-   TALLER 3 · LAS LUCES (binario)
+   TALLER 3 · LOS ELFOS (interbloqueo y semáforo)
    ===================================================================== */
-const ROUNDS=[{t:'<b>25</b> (el día de Navidad)',v:25},{t:'<b>0x0C</b> (los meses que tarda Papá Noel en volver)',v:12},{t:'el código ASCII de la letra <b>\'N\'</b> (de Navidad)',v:78}];
-const BC=['#ef4444','#facc15','#22c55e','#3b82f6','#ef4444','#facc15','#22c55e','#3b82f6'];
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function taller3(){
-  let bits=[0,0,0,0,0,0,0,0];
-  const treeHTML=()=>`<div class="tree"><div class="star ${S.lights>=3?'on':''}">⭐</div>${[0,1,2].map(i=>`<div class="tier ${S.lights>i?'on':''}" style="border-left-width:${40+i*30}px;border-right-width:${40+i*30}px;border-bottom-width:${45+i*6}px"></div>`).join('')}<div class="trunk"></div></div>`;
-  const body=()=>S.lights>=3?`${treeHTML()}<p class="lead" style="text-align:center">✨ ¡El árbol vuelve a brillar! En la estrella aparece un mensaje:</p>${reward('C','ESTRELLA')}`:
-   `${treeHTML()}<div class="rounds">${ROUNDS.map((_,i)=>`<i class="${S.lights>i?'on':''}"></i>`).join('')}</div>
-   <div class="target">Encended las luces para formar en binario: ${ROUNDS[S.lights].t}</div>
-   <div class="bulbs">${bits.map((b,i)=>`<div class="bulb"><button data-i="${i}" style="--bc:${BC[i]}" aria-label="bit ${7-i}"></button><span>${128>>i}</span></div>`).join('')}</div>
-   <div class="row" style="justify-content:center;margin-top:16px"><button class="btn g" id="test">💡 Probar luces</button></div><div class="msg" id="lm" style="text-align:center"></div>`;
-  openPanel(`<h2>💡 Taller de Luces</h2><p class="lead">Krampus ha apagado el árbol de la fábrica. Las 8 bombillas forman un <b>byte</b>: cada una vale lo que pone debajo. Encended las correctas en cada ronda.</p><div id="t3">${body()}</div>`,
-  b=>{
-    const wire=()=>{const t=$('#t3',b);t.innerHTML=body();if(S.lights>=3)return;bits=[0,0,0,0,0,0,0,0];
-      $$('.bulb button',t).forEach(btn=>btn.onclick=()=>{const i=+btn.dataset.i;bits[i]^=1;btn.classList.toggle('on',!!bits[i]);tone(bits[i]?600+i*60:300,.05,'sine',.04)});
-      $('#test',t).onclick=()=>{const v=bits.reduce((a,b2,i)=>a+(b2?128>>i:0),0),m=$('#lm',t);
-        if(v===ROUNDS[S.lights].v){S.lights++;save();sOk();if(S.lights>=3){sBell();angry();ksay('¡NOOO! ¡Mis ojos! ¡Demasiada luz navideña! 😵');esay('¡Mirad la estrella! ⭐')}else esay(rnd(['¡Bien! ¡Siguiente ronda!','¡Eso es! El árbol ya brilla un poco más.']));setTimeout(wire,500)}
-        else{sBad();m.className='msg err';m.textContent='❌ Eso no es. Repasad el valor de cada bombilla.';shake($('.bulbs',t));if(Math.random()<.4)ksay('Pistas: 1 + 1 = 10. De nada. 😈')}}};
-    wire();
-  });
+  const part1=()=>`<h3 class="sub3">1 · La mesa de envolver ${S.hilos>=1?'✅':''}</h3>
+   <p class="lead">Dos elfos-hilo comparten el <b>papel</b> y la <b>cinta</b>. Cada uno necesita los dos para envolver, y Krampus ha programado al Elfo 2 para que se queden bloqueados para siempre. Arreglad el orden en el que el Elfo 2 coge los cerrojos.</p>
+   <div class="codebox"><span class="cm">// Hilo Elfo 1</span>
+<span class="kw">synchronized</span> (papel) {
+    <span class="kw">synchronized</span> (cinta) { <span class="fn">envolver</span>(); }
+}
+<span class="cm">// Hilo Elfo 2</span>
+<span class="kw">synchronized</span> (<select id="l1"><option>cinta</option><option>papel</option></select>) {
+    <span class="kw">synchronized</span> (<select id="l2"><option>papel</option><option>cinta</option></select>) { <span class="fn">envolver</span>(); }
+}</div>
+   <div class="row" style="margin-top:12px"><button class="btn g" id="r1">▶ Lanzar los dos hilos</button></div>
+   <div class="lanes"><div class="lane"><b>🧝 Elfo 1</b><span id="e1">esperando...</span></div><div class="lane"><b>🧝‍♀️ Elfo 2</b><span id="e2">esperando...</span></div></div><div class="msg" id="m1"></div>`;
+  const part2=()=>`<h3 class="sub3">2 · El horno de galletas ${S.hilos>=2?'✅':''}</h3>
+   <p class="lead">El horno tiene <b>3 bandejas</b> y hay 6 elfos con galletas. Krampus ha borrado el número de permisos del semáforo.</p>
+   <div class="codebox"><span class="kw">Semaphore</span> horno = <span class="kw">new</span> <span class="fn">Semaphore</span>(<input id="sv" class="semi" type="number" min="0" max="9" placeholder="?">);
+<span class="cm">// cada elfo (hilo) ejecuta:</span>
+horno.<span class="fn">acquire</span>();
+<span class="fn">hornear</span>(galletas);
+horno.<span class="fn">release</span>();</div>
+   <div class="row" style="margin-top:12px"><button class="btn g" id="r2">▶ Encender el horno</button></div>
+   <div class="oven"><div class="queue" id="q">🧝🧝🧝🧝🧝🧝</div><div class="trays" id="tr3"><span></span><span></span><span></span></div></div><div class="msg" id="m2"></div>`;
+  const body=()=>S.hilos>=2?`<p class="lead" style="text-align:center">✅ ¡Los elfos ya no se bloquean y el horno funciona! Huele a galletas recién hechas... y el primer elfo os pasa una nota:</p>${reward('C','GALLETA')}`:(S.hilos>=1?part2():part1());
+  openPanel(`<h2>🧝 Taller de los Elfos</h2><div id="t3">${body()}</div>`,
+  b=>{const wire=()=>{const t=$('#t3',b);t.innerHTML=body();
+      const r1=$('#r1',t);if(r1)r1.onclick=async()=>{r1.disabled=true;const a=$('#l1',t).value,c=$('#l2',t).value,e1=$('#e1',t),e2=$('#e2',t),m=$('#m1',t);m.textContent='';
+        if(a===c){m.className='msg err';m.textContent='❌ El Elfo 2 necesita coger los DOS objetos (papel y cinta), no el mismo dos veces.';sBad();r1.disabled=false;return}
+        e1.textContent='🔒 coge el papel';e2.textContent='🔒 coge '+(a==='papel'?'el papel... espera':'la cinta');tone(500,.06);await sleep(900);
+        if(a==='cinta'){e1.textContent='📜 tiene papel · ⏳ espera la cinta...';e2.textContent='🎀 tiene cinta · ⏳ espera el papel...';await sleep(1300);e1.textContent='💤 BLOQUEADO para siempre';e2.textContent='💤 BLOQUEADO para siempre';
+          m.className='msg err';m.textContent='🔒 ¡INTERBLOQUEO! Cada elfo tiene un cerrojo y espera el que tiene el otro.';sBad();angry();ksay('Ahí se quedarán hasta el año que viene. Muajaja. 😈')}
+        else{e2.textContent='⏳ espera a que el Elfo 1 suelte el papel';await sleep(800);e1.textContent='🎀 coge la cinta · 🎁 ¡envuelto!';await sleep(800);e1.textContent='✅ terminado (suelta papel y cinta)';e2.textContent='📜🎀 coge papel y cinta · 🎁 ¡envuelto!';await sleep(800);e2.textContent='✅ terminado';
+          m.className='msg ok';m.textContent='✅ ¡Sin interbloqueo! Los dos cogen los cerrojos en el mismo orden.';sOk();if(S.hilos<1){S.hilos=1;save()}esay('¡Bien! Ahora el horno, que se nos queman las galletas. 🍪');setTimeout(wire,1500);return}
+        r1.disabled=false};
+      const r2=$('#r2',t);if(r2)r2.onclick=async()=>{const v=parseInt($('#sv',t).value,10),m=$('#m2',t),q=$('#q',t),trs=$$('.trays span',t);if(isNaN(v)){m.className='msg err';m.textContent='Escribid un número.';return}
+        r2.disabled=true;m.textContent='';trs.forEach(s=>{s.textContent='';s.className=''});
+        if(v===0){q.textContent='🧝🧝🧝🧝🧝🧝 ⏳';m.className='msg err';m.textContent='🥶 Nadie puede entrar: con 0 permisos, acquire() bloquea a todos los elfos.';sBad();r2.disabled=false;return}
+        const n=Math.min(v,6);let left=6;
+        for(let round=0;left>0;round++){const k=Math.min(n,left);left-=k;q.textContent='🧝'.repeat(left);trs.forEach((s,i)=>{s.textContent=i<k?'🍪':'';s.className=''});
+          if(k>3){trs.forEach(s=>{s.textContent='🔥';s.className='burn'});m.className='msg err';m.textContent='🔥 ¡Hay '+k+' elfos metiendo galletas en solo 3 bandejas! Galletas aplastadas y quemadas.';sBad();angry();ksay('¡Qué olor a quemado más rico! 🔥');r2.disabled=false;return}
+          tone(600+round*80,.1,'triangle',.05);await sleep(700)}
+        trs.forEach(s=>s.textContent='');
+        if(v<3){m.className='msg err';m.textContent='🐌 Funciona, pero solo hay '+v+' elfo(s) horneando a la vez y sobran bandejas. ¡Así no llegamos a Nochebuena!';sBad()}
+        else{m.className='msg ok';m.textContent='✅ ¡Perfecto! 3 elfos horneando a la vez, ni uno más ni uno menos.';sOk();sBell();if(S.hilos<2){S.hilos=2;save()}angry();ksay('¡NO! ¡Mis galletas quemadas! 😭');setTimeout(wire,1400);return}
+        r2.disabled=false};
+    };wire()});
 }
 
 /* =====================================================================
-   TALLER 4 · EL MENSAJE INTERCEPTADO (César)
+   TALLER 4 · EL MUELLE DE CARGA (start / join)
    ===================================================================== */
-const CIPHER='LS JVKPNV K LZ JVTLAH. LS YLUV THZ YHWPKV KLS AYPULV. MPYTHKV: BU LSMV PUMPSAYHKV';
-const shiftTxt=(s,k)=>s.replace(/[A-Z]/g,c=>String.fromCharCode((c.charCodeAt(0)-65-k+260)%26+65));
 function taller4(){
-  openPanel(`<h2>🔐 Centro de Comunicaciones</h2><p class="lead">Un elfo infiltrado en la red de Krampus nos ha enviado un mensaje, pero va <b>cifrado con César</b>. Girad la rueda hasta que el texto tenga sentido.</p>
-  <div class="cipher">${CIPHER}</div>
-  <div class="wheel"><span>Desplazamiento</span><input type="range" id="k" min="0" max="25" value="0"><b id="kv">0</b></div>
-  <div class="abc"><div><span>${'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').join('</span><span>')}</span></div><div class="t" id="abct"></div></div>
-  <p style="margin:14px 0 6px;color:#b9c6ea">Mensaje descifrado:</p><div class="cipher dec" id="dec"></div>`,
-  b=>{const r=$('#k',b);const up=()=>{const k=+r.value;$('#kv',b).textContent=k;$('#dec',b).textContent=shiftTxt(CIPHER,k);
-      $('#abct',b).innerHTML='<span>'+'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(c=>shiftTxt(c,k)).join('</span><span>')+'</span>';
-      if(k===7&&!S.cipher){S.cipher=true;save();sOk();esay('¡Lo tenéis! Ese elfo infiltrado se merece un aumento. 🕵️');angry();ksay('¡¿Quién ha sido el chivato?! ¡Lo voy a dejar sin turrón!')}else tone(400+k*20,.03,'square',.02)};
-    r.oninput=up;up()});
+  const body=()=>`<div class="codebox"><span class="kw">Thread</span> elfo1 = <span class="kw">new</span> <span class="fn">Thread</span>(<span class="kw">new</span> <span class="fn">Cargador</span>(<span class="str">"muñecas"</span>));
+<span class="kw">Thread</span> elfo2 = <span class="kw">new</span> <span class="fn">Thread</span>(<span class="kw">new</span> <span class="fn">Cargador</span>(<span class="str">"trenes"</span>));
+elfo1.<select id="mt"><option value="none">  ??  </option><option value="run">run()</option><option value="start">start()</option></select>;
+elfo2.<span id="mt2" class="fn">??</span>;
+<select id="wt"><option value="none">  ??  </option><option value="nada">// (nada)</option><option value="sleep">Thread.sleep(10);</option><option value="join">elfo1.join(); elfo2.join();</option><option value="int">elfo1.interrupt();</option></select>
+System.out.<span class="fn">println</span>(<span class="str">"¡Trineo cargado! 🛷"</span>);</div>
+   <div class="row" style="margin-top:12px"><button class="btn g" id="r4">▶ Ejecutar main</button></div>
+   <div class="console" id="con"></div><div class="msg" id="m4"></div><div id="rw4">${S.join?reward('D','COMETA','<div style="font-size:13px;margin-top:6px">Papá Noel: «Con el trineo cargado, que tire de él mi reno más rápido.»</div>'):''}</div>`;
+  openPanel(`<h2>📦 Muelle de Carga</h2><p class="lead">Dos elfos-hilo cargan el trineo a la vez, pero el hilo <span class="code">main</span> da la orden de salida antes de tiempo y el trineo se va vacío. Arreglad el <span class="code">main</span>: los elfos deben trabajar <b>en paralelo</b> y el trineo solo debe salir cuando <b>los dos</b> hayan terminado.</p><div id="t4">${body()}</div>`,
+  b=>{const t=$('#t4',b),mt=$('#mt',t);mt.onchange=()=>{$('#mt2',t).textContent=mt.value==='none'?'??':mt.value+'()'};
+    $('#r4',t).onclick=async()=>{const m=mt.value,w=$('#wt',t).value,con=$('#con',t),msg=$('#m4',t),btn=$('#r4',t);
+      if(m==='none'||w==='none'){msg.className='msg err';msg.textContent='Elegid el método y qué hace main después.';return}
+      btn.disabled=true;con.innerHTML='';msg.textContent='';
+      const log=async(txt,cls='',ms=380)=>{const d=document.createElement('div');d.className=cls;d.textContent=txt;con.appendChild(d);tone(cls==='sl'?880:520,.04,'square',.02);await sleep(ms)};
+      const fin=()=>log('¡Trineo cargado! 🛷','sl');
+      const par=async()=>{await log('[Thread-0] cargando muñecas...');await log('[Thread-1] cargando trenes...');await log('[Thread-1] trenes cargados ✔');await log('[Thread-0] muñecas cargadas ✔')};
+      if(m==='run'){await log('[main] cargando muñecas...');await log('[main] muñecas cargadas ✔');await log('[main] cargando trenes...');await log('[main] trenes cargados ✔');await fin();
+        msg.className='msg err';msg.textContent='🐢 Funciona... ¡pero no hay hilos! run() se ejecuta en el propio hilo main, uno detrás de otro. Papá Noel quiere a los dos elfos trabajando a la vez.';sBad()}
+      else if(w==='nada'){await fin();await par();msg.className='msg err';msg.textContent='😱 ¡El trineo ha salido vacío! main no ha esperado a que terminen los hilos.';sBad();angry();ksay('¡Trineo vacío! Este año los niños reciben aire. 😂')}
+      else if(w==='sleep'){if(Math.random()<.5){await log('[Thread-0] cargando muñecas...');await fin();await log('[Thread-1] cargando trenes...');await log('[Thread-1] trenes cargados ✔');await log('[Thread-0] muñecas cargadas ✔')}else{await par();await fin()}
+        msg.className='msg err';msg.textContent='🎲 A veces sale bien y a veces no: sleep() no garantiza que los hilos hayan terminado. Probad a ejecutarlo varias veces.';sBad()}
+      else if(w==='int'){await log('[Thread-0] cargando muñecas...');await log('[Thread-0] ⚠ InterruptedException: me han interrumpido');await fin();await log('[Thread-1] cargando trenes...');
+        msg.className='msg err';msg.textContent='🛑 interrupt() no espera: le pide al elfo 1 que pare. ¡Muñecas sin cargar!';sBad()}
+      else{await par();await fin();msg.className='msg ok';msg.textContent='✅ ¡Perfecto! start() lanza los hilos en paralelo y join() hace que main espere a los dos.';sOk();sBell();if(!S.join){S.join=true;save()}
+        $('#rw4',t).innerHTML=reward('D','COMETA','<div style="font-size:13px;margin-top:6px">Papá Noel: «Con el trineo cargado, que tire de él mi reno más rápido.»</div>');angry();ksay('¡¿join()?! ¡Odio que los hilos se esperen entre ellos! 😤')}
+      btn.disabled=false};
+  });
 }
 
 /* =====================================================================
    TRINEO
    ===================================================================== */
-const SLOCKS=[{k:'A',ic:'📜',n:'Código de la Lista',s:'Taller de la Lista'},{k:'B',ic:'🎁',n:'Código de la Cinta',s:'Taller de Empaquetado'},{k:'C',ic:'💡',n:'Código de las Luces',s:'Taller de Luces'},{k:'D',ic:'🔐',n:'Código del Mensaje',s:'Centro de Comunicaciones'}];
+const SLOCKS=[{k:'A',ic:'🗂️',n:'Código del ERP',s:'El Odoo de Papá Noel'},{k:'B',ic:'🎁',n:'Código de la Cinta',s:'Taller de Empaquetado'},{k:'C',ic:'🧝',n:'Código de los Elfos',s:'Taller de los Elfos'},{k:'D',ic:'📦',n:'Código del Muelle',s:'Muelle de Carga'}];
 function trineo(){
   const body=()=>`<div class="locks">${SLOCKS.map(l=>`<div class="lock ${S[l.k]?'ok':''}" data-k="${l.k}"><span class="l">${S[l.k]?'🔓':'🔒'}</span><span class="n">${l.ic} ${l.n}<small>${l.s}</small></span>${S[l.k]?'<b style="color:#4ade80">✔ Correcto</b>':'<input class="inp" placeholder="código" autocomplete="off"><button class="btn g">Probar</button>'}</div>`).join('')}</div>
    <div class="msg" id="sm"></div>${SLOCKS.every(l=>S[l.k])?'<div class="row" style="justify-content:center;margin-top:16px"><button class="btn" id="launch" style="font-size:20px;padding:16px 30px">🚀 ¡DESPEGAR!</button></div>':''}`;
@@ -425,14 +440,15 @@ function showWin(){const code=finalCode(S.team,S.end,S.hints);
 function confetti(){const em=['🎁','⭐','❄️','🎄','🔔','🍪','🦌'];for(let i=0;i<70;i++){const c=document.createElement('div');c.className='confetti';c.textContent=rnd(em);c.style.left=Math.random()*100+'vw';c.style.animationDuration=(2.5+Math.random()*3)+'s';c.style.animationDelay=Math.random()*1.5+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),7000)}}
 
 function hintText(){
-  if(!S.json)return 'Taller de la Lista: el JSON tiene <b>4 errores</b>. Buscad: una coma que falta entre dos objetos, una clave sin comillas, unas comillas simples y una coma de más antes del <code>]</code>. El mensaje de error os dice la posición.';
-  if(!S.A)return 'Código A: coged la <b>primera letra</b> de cada niño en verde (bueno), en el orden de la lista. Forman una palabra muy navideña.';
+  if(S.odoo<5)return 'El Odoo de Papá Noel: pensad qué <b>módulo del ERP</b> gestiona cada tarea. Oportunidades y embudo de ventas → CRM; stock y almacenes → Inventario; pedidos a proveedores → Compras; producción con lista de materiales → Fabricación; editar la web → Sitio web.';
+  if(!S.A)return 'Código A: son las letras que han ido apareciendo al cerrar los tickets, en orden.';
   if(!S.belt)return 'Taller de Empaquetado: el array tiene 4 elementos (posiciones 0 a 3). La condición debe parar <b>antes</b> de llegar a <code>length</code>, y el índice debe ir <b>sumando de uno en uno</b>.';
   if(!S.B)return 'Código B: son los números de los regalos empaquetados, en orden y todo junto.';
-  if(S.lights<3)return 'Taller de Luces: las bombillas valen 128, 64, 32, 16, 8, 4, 2 y 1. Encended las que sumen el número pedido. 0x0C en hexadecimal es 12, y la \'N\' mayúscula en ASCII es 78.';
-  if(!S.C)return 'Código C: es la palabra que aparece en la estrella del árbol.';
-  if(!S.cipher)return 'Centro de Comunicaciones: moved la rueda hasta que la primera palabra sea <b>EL</b>. Pista: L → E son 7 posiciones.';
-  if(!S.D)return 'Código D: el mensaje descifrado dice cuál es. Es el nombre de un reno.';
+  if(S.hilos<1)return 'Taller de los Elfos (1): hay interbloqueo cuando cada hilo coge los cerrojos en <b>distinto orden</b>. Haced que el Elfo 2 los coja en el <b>mismo orden</b> que el Elfo 1.';
+  if(S.hilos<2)return 'Taller de los Elfos (2): el número de permisos del <code>Semaphore</code> es cuántos hilos pueden estar dentro a la vez. ¿Cuántas bandejas tiene el horno?';
+  if(!S.C)return 'Código C: está en la nota que os da el elfo al terminar el taller.';
+  if(!S.join)return 'Muelle de Carga: <code>run()</code> no crea un hilo nuevo; para lanzarlo hay que usar <code>start()</code>. Y para que <code>main</code> espere a que un hilo termine se usa <code>join()</code>.';
+  if(!S.D)return 'Código D: Papá Noel lo dice al cargar el trineo. Es el nombre de un reno.';
   return 'Ya tenéis los cuatro códigos: id al <b>Hangar del Trineo</b>, introducidlos y pulsad DESPEGAR.';
 }
 $('#hint').onclick=()=>{if(S.won)return;modal('💡 ¿Pedir una pista?',`Cada pista <b>suma ${PENALTY/60} minutos</b> a vuestro tiempo. Llevais ${S.hints}.`,[['Mejor no',null,false,'ghost'],['Sí, una pista',()=>{S.hints++;S.pen+=PENALTY;save();setTimeout(()=>modal('💡 Pista de Bit',hintText()),60);ksay('¿Pidiendo ayuda? +2 minutos para mí. 😈')},false,'g']])};
@@ -449,10 +465,10 @@ $('#prof').onclick=profe;$('#plink').onclick=e=>{e.preventDefault();profe()};
 
 /* ---------- mapa ---------- */
 const STATIONS=[
- {id:1,ic:'📜',t:'Taller de la Lista',d:'La lista de niños buenos está corrupta y nadie la puede abrir.',done:()=>S.json,open:taller1},
+ {id:1,ic:'🗂️',t:'El Odoo de Papá Noel',d:'Krampus ha desordenado el ERP y los elfos no saben qué aplicación usar.',done:()=>S.odoo>=5,open:taller1},
  {id:2,ic:'🎁',t:'Taller de Empaquetado',d:'La cinta transportadora da vueltas sin parar. Huele a quemado.',done:()=>S.belt,open:taller2},
- {id:3,ic:'💡',t:'Taller de Luces',d:'El árbol de la fábrica está apagado. Sin luz, los renos no ven.',done:()=>S.lights>=3,open:taller3},
- {id:4,ic:'🔐',t:'Centro de Comunicaciones',d:'Ha llegado un mensaje cifrado de un elfo infiltrado.',done:()=>S.cipher,open:taller4},
+ {id:3,ic:'🧝',t:'Taller de los Elfos',d:'Los elfos-hilo se han quedado bloqueados y el horno de galletas es un caos.',done:()=>S.hilos>=2,open:taller3},
+ {id:4,ic:'📦',t:'Muelle de Carga',d:'El trineo sale antes de que los elfos terminen de cargarlo.',done:()=>S.join,open:taller4},
 ];
 function renderMap(){
   const n=['A','B','C','D'].filter(k=>S[k]).length;
