@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Operación Trineo — Escape Room DAM</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛷</text></svg>">
+<style>
+:root{--night:#0b1530;--night2:#122046;--snow:#f1f5ff;--red:#e11d48;--green:#16a34a;--gold:#fbbf24;--ice:#7dd3fc;--card:rgba(255,255,255,.07);--line:rgba(255,255,255,.14);--mono:ui-monospace,"Cascadia Code",Consolas,monospace}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--snow);background:radial-gradient(ellipse at 50% 120%,#1e3a8a 0%,var(--night2) 40%,var(--night) 75%);overflow:hidden}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:1}
+.hills{position:fixed;left:0;right:0;bottom:0;height:120px;z-index:0;background:radial-gradient(ellipse 60% 100% at 20% 100%,#e8f0ff 60%,transparent 61%),radial-gradient(ellipse 55% 90% at 80% 100%,#dbe7ff 60%,transparent 61%);opacity:.9}
+button{font:inherit;cursor:pointer}
+.btn{border:0;border-radius:12px;padding:11px 18px;font-weight:700;color:#fff;background:var(--red);box-shadow:0 4px 0 #9f1239;transition:transform .1s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #9f1239}
+.btn.g{background:var(--green);box-shadow:0 4px 0 #14532d}
+.btn.ghost{background:rgba(255,255,255,.1);box-shadow:none;border:1px solid var(--line)}
+.btn:disabled{opacity:.5;cursor:default}
+input,select,textarea{font:inherit}
+.inp{background:rgba(0,0,0,.35);border:2px solid var(--line);color:#fff;border-radius:10px;padding:10px 12px;outline:none}
+.inp:focus{border-color:var(--ice)}
+.shake{animation:shake .45s}
+@keyframes shake{20%{transform:translateX(-9px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
+
+/* INTRO */
+#intro{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:20px}
+.introbox{width:min(640px,96vw);background:rgba(11,21,48,.85);border:2px solid var(--line);border-radius:24px;padding:28px;backdrop-filter:blur(6px);box-shadow:0 20px 60px rgba(0,0,0,.5);max-height:94vh;overflow:auto}
+.ttl{font-size:clamp(28px,5vw,44px);font-weight:900;line-height:1.05;margin:6px 0 4px}
+.ttl span{color:var(--gold)}
+.sub{font:13px var(--mono);color:var(--ice);letter-spacing:2px;text-transform:uppercase}
+.story{line-height:1.6;color:#dbe4ff;margin:14px 0}
+.story b{color:#fff}
+.rules{font-size:13px;color:#b9c6ea;padding-left:20px;line-height:1.7}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row .inp{flex:1;min-width:180px}
+
+/* GAME */
+#game{position:fixed;inset:0;z-index:2;display:none;flex-direction:column}
+.top{display:flex;align-items:center;gap:10px;padding:10px 16px;background:rgba(0,0,0,.3);border-bottom:1px solid var(--line);backdrop-filter:blur(4px);flex-wrap:wrap}
+.top .name{font-weight:900;font-size:18px;margin-right:auto}
+.top .name small{font:12px var(--mono);color:var(--ice);margin-left:8px}
+.pill{background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-weight:700;color:#fff}
+#timer{font-family:var(--mono);font-size:17px}
+#timer.low{color:#fb7185;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.4}}
+.map{flex:1;overflow:auto;padding:24px 16px 150px;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px;max-width:1150px;width:100%;margin:0 auto;align-content:start}
+.maphead{grid-column:1/-1;text-align:center}
+.maphead h2{margin:0;font-size:26px}
+.maphead p{margin:6px 0 0;color:#b9c6ea}
+.prog{display:flex;justify-content:center;gap:10px;margin-top:14px;flex-wrap:wrap}
+.prog span{font:700 13px var(--mono);padding:6px 12px;border-radius:8px;background:rgba(0,0,0,.3);border:1px dashed var(--line);color:#94a3b8}
+.prog span.on{border:1px solid var(--gold);color:var(--gold);background:rgba(251,191,36,.1)}
+.st{position:relative;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:20px;cursor:pointer;text-align:left;color:inherit;transition:transform .2s,border-color .2s,background .2s;min-height:190px;display:flex;flex-direction:column;gap:8px}
+.st:hover{transform:translateY(-4px) rotate(-.5deg);border-color:var(--gold);background:rgba(255,255,255,.1)}
+.st .ic{font-size:46px;line-height:1}
+.st h3{margin:4px 0 0;font-size:19px}
+.st p{margin:0;color:#b9c6ea;font-size:14px;line-height:1.45;flex:1}
+.st .stat{font:700 12px var(--mono);color:#fca5a5}
+.st.done{border-color:var(--green)}
+.st.done .stat{color:#86efac}
+.st.sleigh{grid-column:1/-1;background:linear-gradient(135deg,rgba(225,29,72,.25),rgba(251,191,36,.15));border-color:rgba(251,191,36,.5);min-height:150px;flex-direction:row;align-items:center;gap:20px}
+.st.sleigh .ic{font-size:70px}
+
+/* CHARACTERS */
+#krampus{position:fixed;right:14px;bottom:12px;z-index:6;width:92px;height:92px;cursor:pointer;animation:bob 2.4s ease-in-out infinite}
+#krampus.angry{animation:angry .15s linear 6}
+#krampus.gone{animation:poof .9s forwards}
+@keyframes bob{50%{transform:translateY(-8px)}}
+@keyframes angry{50%{transform:translateX(4px) rotate(6deg)}0%{transform:translateX(-4px) rotate(-6deg)}}
+@keyframes poof{to{transform:scale(2.4) rotate(60deg);opacity:0}}
+#kbub{position:fixed;right:118px;bottom:58px;max-width:330px;background:#2a1238;border:2px solid #a855f7;color:#f5e8ff;padding:11px 14px;border-radius:14px;z-index:6;display:none;font-size:14px;line-height:1.4;box-shadow:0 8px 30px rgba(0,0,0,.4)}
+#kbub b{color:#f0abfc}
+#elf{position:fixed;left:14px;bottom:12px;z-index:6;width:80px;height:80px;cursor:pointer;animation:bob 2s ease-in-out infinite .4s}
+#ebub{position:fixed;left:104px;bottom:52px;max-width:330px;background:#0f3d24;border:2px solid #4ade80;color:#ecfdf5;padding:11px 14px;border-radius:14px;z-index:6;display:none;font-size:14px;line-height:1.4;box-shadow:0 8px 30px rgba(0,0,0,.4)}
+#ebub b{color:#86efac}
+
+/* PANEL */
+#panel{position:fixed;inset:0;z-index:4;display:none;align-items:center;justify-content:center;padding:14px;background:rgba(3,8,22,.6);backdrop-filter:blur(3px)}
+#panel.open{display:flex}
+.pbox{width:min(880px,98vw);max-height:92vh;overflow:auto;background:linear-gradient(180deg,#14234d,#0c1633);border:2px solid var(--line);border-radius:22px;padding:22px;position:relative;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.pbox h2{margin:0 40px 4px 0;font-size:24px}
+.pbox .lead{color:#b9c6ea;margin:0 0 16px;line-height:1.5}
+.close{position:absolute;top:14px;right:14px;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.08);color:#fff;font-size:18px}
+.msg{min-height:24px;margin-top:10px;font-weight:700}
+.msg.err{color:#fb7185}.msg.ok{color:#4ade80}
+.code{font-family:var(--mono)}
+.reward{margin-top:14px;padding:14px;border-radius:14px;background:rgba(251,191,36,.12);border:2px dashed var(--gold);text-align:center;font-size:16px;animation:pop .5s}
+.reward b{font:900 26px var(--mono);color:var(--gold);letter-spacing:3px;display:block;margin-top:4px}
+@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.05)}}
+
+/* JSON */
+#jsonta{width:100%;height:270px;resize:vertical;background:#050b1c;color:#e2e8f0;border:2px solid var(--line);border-radius:12px;padding:12px;font:14px/1.5 var(--mono);outline:none;tab-size:2}
+#jsonta:focus{border-color:var(--ice)}
+.kids{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.kid{padding:7px 12px;border-radius:10px;background:rgba(255,255,255,.08);font-weight:600}
+.kid.g{background:rgba(22,163,74,.25);border:1px solid #22c55e}
+.kid.b{opacity:.55;text-decoration:line-through}
+
+/* BELT */
+.codebox{background:#050b1c;border:2px solid var(--line);border-radius:12px;padding:14px;font:15px/1.8 var(--mono);overflow:auto;white-space:pre}
+.codebox select{background:#1e293b;color:var(--gold);border:1px solid var(--gold);border-radius:6px;font:inherit;padding:1px 4px}
+.kw{color:#c084fc}.str{color:#86efac}.cm{color:#64748b}.fn{color:#7dd3fc}
+.belt{position:relative;height:120px;margin-top:16px;background:linear-gradient(#1e293b,#0f172a);border-radius:14px;overflow:hidden;border:2px solid var(--line)}
+.belt:after{content:"";position:absolute;left:0;right:0;bottom:18px;height:14px;background:repeating-linear-gradient(90deg,#475569 0 20px,#334155 20px 40px);animation:roll 1s linear infinite paused}
+.belt.run:after{animation-play-state:running}
+.belt.crazy:after{animation-duration:.12s;animation-play-state:running}
+@keyframes roll{to{background-position:40px 0}}
+.gift{position:absolute;bottom:32px;font-size:38px;transition:left 0.7s linear}
+.gift small{position:absolute;left:50%;top:-14px;transform:translateX(-50%);font:900 15px var(--mono);color:var(--gold);text-shadow:0 2px 4px #000}
+.gift.bad{animation:fall 1s forwards}
+@keyframes fall{to{transform:translateY(90px) rotate(200deg);opacity:0}}
+.box{position:absolute;right:14px;bottom:30px;font-size:50px}
+.smoke{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:50px;background:rgba(100,116,139,.4)}
+.belt.crazy .smoke{display:flex;animation:blink .3s infinite}
+.packed{margin-top:10px;font:700 16px var(--mono);min-height:24px}
+
+/* LIGHTS */
+.tree{display:flex;flex-direction:column;align-items:center;margin:4px auto 18px}
+.star{font-size:40px;filter:grayscale(1) brightness(.6);transition:filter .6s}
+.star.on{filter:none;animation:spin 3s linear infinite}
+@keyframes spin{50%{transform:scale(1.2)}}
+.tier{height:0;border-left:solid transparent;border-right:solid transparent;border-bottom:solid #14532d;transition:border-color .6s;margin-top:-6px}
+.tier.on{border-bottom-color:#22c55e}
+.trunk{width:26px;height:18px;background:#78350f}
+.bulbs{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.bulb{display:flex;flex-direction:column;align-items:center;gap:6px}
+.bulb button{width:52px;height:64px;border-radius:50% 50% 45% 45%;border:3px solid #334155;background:#1e293b;transition:all .2s;position:relative}
+.bulb button:before{content:"";position:absolute;top:-10px;left:50%;transform:translateX(-50%);width:16px;height:10px;background:#94a3b8;border-radius:3px}
+.bulb button.on{border-color:#fde68a;box-shadow:0 0 22px var(--bc),0 0 50px var(--bc);background:var(--bc)}
+.bulb span{font:700 12px var(--mono);color:#94a3b8}
+.target{text-align:center;font-size:18px;margin:6px 0 14px}
+.target b{color:var(--gold);font-family:var(--mono)}
+.rounds{display:flex;justify-content:center;gap:8px;margin-bottom:12px}
+.rounds i{width:14px;height:14px;border-radius:50%;background:#334155}
+.rounds i.on{background:var(--gold);box-shadow:0 0 10px var(--gold)}
+
+/* CIPHER */
+.cipher{font:700 18px/1.7 var(--mono);background:#050b1c;border:2px solid var(--line);border-radius:12px;padding:16px;letter-spacing:2px;word-break:break-word}
+.cipher.dec{color:var(--gold);min-height:70px}
+.wheel{display:flex;align-items:center;gap:14px;margin:16px 0;flex-wrap:wrap}
+.wheel input[type=range]{flex:1;accent-color:var(--red);min-width:200px}
+.wheel b{font:900 26px var(--mono);color:var(--ice);min-width:60px;text-align:center}
+.abc{font:13px var(--mono);color:#94a3b8;overflow:auto;white-space:nowrap;background:rgba(0,0,0,.25);border-radius:10px;padding:8px}
+.abc div span{display:inline-block;width:18px;text-align:center}
+.abc .t span{color:var(--gold)}
+
+/* SLEIGH */
+.locks{display:grid;gap:10px}
+.lock{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:rgba(255,255,255,.06);border:2px solid var(--line);flex-wrap:wrap}
+.lock.ok{border-color:var(--green);background:rgba(22,163,74,.15)}
+.lock .l{font-size:26px;width:32px}
+.lock .n{flex:1;min-width:150px;font-weight:700}
+.lock .n small{display:block;color:#b9c6ea;font-weight:400;font-size:12px}
+.lock .inp{width:170px;text-transform:uppercase;font-family:var(--mono)}
+#fly{position:fixed;inset:0;z-index:8;display:none;pointer-events:none}
+#fly .sl{position:absolute;font-size:60px;white-space:nowrap;left:-420px;top:60%;animation:flyby 4.2s ease-in forwards}
+@keyframes flyby{0%{left:-420px;top:70%}60%{top:30%}100%{left:110vw;top:8%}}
+
+/* MODAL */
+#modal{position:fixed;inset:0;z-index:9;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.6);padding:14px}
+#modal.open{display:flex}
+.mbox{width:min(520px,96vw);background:#122046;border:2px solid var(--line);border-radius:20px;padding:24px;max-height:92vh;overflow:auto;line-height:1.55}
+.mbox h3{margin:0 0 10px;font-size:22px}
+.mbtns{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+.final{font:900 28px var(--mono);background:#000;color:#4ade80;padding:12px;border-radius:12px;text-align:center;letter-spacing:3px;margin:12px 0;user-select:all}
+.sol{background:rgba(0,0,0,.35);padding:10px;border-radius:10px;font:12px/1.6 var(--mono);white-space:pre-wrap;max-height:36vh;overflow:auto}
+.confetti{position:fixed;top:-40px;font-size:28px;z-index:10;pointer-events:none;animation:cf linear forwards}
+@keyframes cf{to{transform:translateY(110vh) rotate(600deg)}}
+@media(max-width:600px){#kbub{right:12px;bottom:110px;max-width:80vw}#ebub{left:12px;bottom:100px;max-width:80vw}#krampus{width:70px;height:70px}#elf{width:64px;height:64px}.bulb button{width:38px;height:48px}.st.sleigh{flex-direction:column;text-align:center}}
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<div class="hills"></div>
+
+<!-- INTRO -->
+<div id="intro"><div class="introbox">
+  <div class="sub">❄ Escape room DAM · Edición Navidad</div>
+  <div class="ttl">Operación <span>Trineo</span> 🛷</div>
+  <div class="story">
+    <p>Es 24 de diciembre en el Polo Norte y todo va fatal. <b>Krampus.exe</b>, un virus con cuernos y muy mala leche, se ha colado en los servidores de la fábrica de juguetes.</p>
+    <p>Ha <b>corrompido la lista de niños buenos</b>, ha metido la cinta de empaquetado en un <b>bucle infinito</b>, ha apagado las luces del árbol y ha <b>bloqueado el trineo</b> con cuatro códigos.</p>
+    <p>Bit, el elfo becario, os ha llamado porque sois de DAM. Si el trineo no despega antes de medianoche, <b>este año no hay regalos</b>.</p>
+  </div>
+  <ul class="rules">
+    <li>Tenéis <b>45 minutos</b>. Visitad los talleres en el orden que queráis.</li>
+    <li>Cada taller esconde un <b>código</b>. Con los cuatro, el trineo despega.</li>
+    <li>💡 Pista = <b>+2 minutos</b>. El progreso se guarda aunque recarguéis.</li>
+  </ul>
+  <div class="row"><input id="team" class="inp" maxlength="30" placeholder="Nombre del equipo" autocomplete="off"><button class="btn" id="go">¡A salvar la Navidad!</button></div>
+  <div style="text-align:right;margin-top:10px"><a href="#" id="plink" style="color:#64748b;font-size:12px">Modo profesor</a></div>
+</div></div>
+
+<!-- GAME -->
+<div id="game">
+  <div class="top">
+    <div class="name">🎄 Polo Norte <small id="teamlbl"></small></div>
+    <button class="pill" id="music" title="Música">🔇 Música</button>
+    <button class="pill" id="hint">💡 Pista</button>
+    <span class="pill" id="timer">45:00</span>
+    <button class="pill" id="prof" title="Modo profesor">🎓</button>
+  </div>
+  <div class="map" id="map"></div>
+</div>
+
+<div id="panel"><div class="pbox" id="pbox"></div></div>
+<div id="krampus" title="Krampus.exe"></div><div id="kbub"></div>
+<div id="elf" title="Bit, el elfo becario"></div><div id="ebub"></div>
+<div id="fly"><div class="sl">🦌🦌🦌🦌 🛷🎅</div></div>
+<div id="modal"><div class="mbox" id="mbox"></div></div>
+
+<script>
+'use strict';
+const LIMIT=45*60,PENALTY=120,KEY='polonorte_save';
+const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
+const norm=v=>String(v).trim().toLowerCase().replace(/\s+/g,'');
+function h(s){let x=0x811c9dc5;for(const c of s){x^=c.codePointAt(0);x=Math.imul(x,0x01000193)>>>0}return x.toString(16).padStart(8,'0')}
+const chk=(v,hash)=>h('pn#'+norm(v))===hash;
+const H={A:'54af1fa9',B:'85dad6f2',C:'7ea048d8',D:'edd4f2ff',profe:'c493d562'};
+const SOL='JwAACRYbQQoKUx8ATCkaGhUPT1s5MiMrWlNBWk8WARMDFxYaa05PXlMHDQkHCEENAB4SQRgXEhpBFU0dHAwOFxZLW05NOwYGA0dfSU9AQQ55QUxIUwoNDxkWUxIFC1MKDgMGHx8AH19TBw4DDQEWQUFbU0sPAQIRAQROb1NJTE4MHB4IAAkSGkEdBh4DDQkWSUlGIhoQEhJLRV5XQUwjBhAAH0d5SUFDTxAcDA1FAAYDHA4dBwRMEQEIEk4KH1Oi1gkHAAwBTxwRCwkRHElJKwEJHEhmRVMqot0LGhQOTCRTVEEgJjYlJExNPQwTCw5fUygaptIHTU4qBRJNTDMWGwBCTzYdGwNMeWM1DwMfFhNMARZJJAMfEgIUCRESDQ5ORxUcE0VfUwBBUk8BFgYNCRwaTwIKHRQVBEVISQhFRHlTQS+mwA0ICQBTMUFRRUJbU1tleScAAAkWG0EKClM/FA8AAElJDAYdEhMFClpTQVxaU05BXFVDWFBeX0JTo9tFQxFRLU9OU1FcVUNYUF5fU7HWTEI9TkFTT0RLQVFFQ1hRXl5CQlFmRVMqot0LGhQOTCZTVEErPCchJCApMmNrLQodBxMDRRcMQS0AHgYPBQYSCggBARYAQUQmsMASDx1aSUEIAAAZDQ8VEh4ICQsHBkFZZVNTQykpUyouKiY0PEEoRTY6QS0gPjY1LUtdR0NOTzCw0ggMFAZBKk9OUyIjKDY9IGRlJwEIAgAcU0EHAQcBDggQEAATTi5fUyNARTBJGE4rUwpBHBAfGgAcTzc2MjwgNCgzQA==';
+function decrypt(b64,key){const bin=atob(b64),k=new TextEncoder().encode(key),o=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)o[i]=bin.charCodeAt(i)^k[i%k.length];return new TextDecoder().decode(o)}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=s=>{s=Math.max(0,Math.floor(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+const rnd=a=>a[Math.random()*a.length|0];
+
+/* ---------- estado ---------- */
+const DEF={team:'',start:0,pen:0,hints:0,json:false,belt:false,lights:0,cipher:false,A:false,B:false,C:false,D:false,won:false,end:0,timeout:false};
+let S={...DEF};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&d.team)S={...DEF,...d}}catch(e){}
+const elapsed=()=>S.won?S.end:Math.floor((Date.now()-S.start)/1000)+S.pen;
+
+/* ---------- sonido ---------- */
+let AC=null,musicOn=false,musicT=null;
+function tone(f,d=.12,type='square',v=.04,delay=0){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime+delay,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+const seq=(n,type='square',v=.04)=>{let t=0;n.forEach(([f,d])=>{if(f)tone(f,d*.95,type,v,t);t+=d})};
+const sOk=()=>seq([[784,.08],[988,.08],[1319,.18]],'triangle',.06);
+const sBad=()=>seq([[220,.12],[155,.25]],'sawtooth',.05);
+const sClick=()=>tone(1100,.03,'square',.02);
+const sBell=()=>{tone(1568,.5,'sine',.05);tone(2093,.4,'sine',.03,.05)};
+const sWin=()=>seq([[659,.12],[659,.12],[659,.24],[659,.12],[659,.12],[659,.24],[659,.12],[784,.12],[523,.18],[587,.06],[659,.4]],'square',.05);
+// Melodía tradicional (dominio público)
+const N={C4:262,D4:294,E4:330,F4:349,G4:392,A4:440,B4:494,C5:523,D5:587,E5:659,F5:698,G5:784};
+const SONG=[['E5',1],['E5',1],['E5',2],['E5',1],['E5',1],['E5',2],['E5',1],['G5',1],['C5',1.5],['D5',.5],['E5',4],['F5',1],['F5',1],['F5',1.5],['F5',.5],['F5',1],['E5',1],['E5',1],['E5',.5],['E5',.5],['E5',1],['D5',1],['D5',1],['E5',1],['D5',2],['G5',2],
+ ['E5',1],['E5',1],['E5',2],['E5',1],['E5',1],['E5',2],['E5',1],['G5',1],['C5',1.5],['D5',.5],['E5',4],['F5',1],['F5',1],['F5',1.5],['F5',.5],['F5',1],['E5',1],['E5',1],['E5',.5],['E5',.5],['G5',1],['G5',1],['F5',1],['D5',1],['C5',4]];
+const BASS={E5:'C4',G5:'G4',C5:'C4',D5:'G4',F5:'F4'};
+function playSong(){if(!musicOn)return;const b=.19;let t=0;SONG.forEach(([n,d],i)=>{tone(N[n],d*b*.9,'square',.025,t);if(i%2===0)tone(N[BASS[n]]/2,d*b*.8,'triangle',.05,t);t+=d*b});musicT=setTimeout(playSong,t*1000+600)}
+
+/* ---------- personajes ---------- */
+const KSVG=`<svg viewBox="0 0 80 80" width="100%" height="100%"><path d="M22 24Q6 8 12 1Q17 15 29 19Z" fill="#e7dcc0" stroke="#8a7a55" stroke-width="1.5"/><path d="M58 24Q74 8 68 1Q63 15 51 19Z" fill="#e7dcc0" stroke="#8a7a55" stroke-width="1.5"/><ellipse cx="40" cy="45" rx="27" ry="29" fill="#3b1f4a" stroke="#1a0d22" stroke-width="2"/><path d="M14 40Q8 52 16 60M66 40Q72 52 64 60" stroke="#2a1535" stroke-width="6" fill="none" stroke-linecap="round"/><ellipse cx="40" cy="52" rx="17" ry="15" fill="#5b3270"/><circle cx="30" cy="38" r="6" fill="#ff2e2e"/><circle cx="50" cy="38" r="6" fill="#ff2e2e"/><circle cx="31" cy="37" r="2.2" fill="#fff"/><circle cx="51" cy="37" r="2.2" fill="#fff"/><path d="M22 29l12 4M58 29l-12 4" stroke="#14081b" stroke-width="3.5" stroke-linecap="round"/><path d="M27 54Q40 66 53 54" stroke="#fff" stroke-width="3" fill="#14081b"/><path d="M31 56l2.5 5 2.5-4M45 57l2.5 4 2.5-5" fill="#fff"/><rect x="25" y="66" width="30" height="10" rx="2" fill="#0f172a" stroke="#22d3ee"/><text x="40" y="74" font-size="6" fill="#22d3ee" text-anchor="middle" font-family="monospace">.exe</text></svg>`;
+const ESVG=`<svg viewBox="0 0 80 80" width="100%" height="100%"><path d="M18 34L40 2L62 34Z" fill="#16a34a" stroke="#14532d" stroke-width="2"/><circle cx="40" cy="3" r="5" fill="#fff"/><path d="M16 32h48" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M16 46L4 38L18 54M64 46L76 38L62 54" fill="#fcd5b5" stroke="#d4a27f" stroke-width="1.5"/><ellipse cx="40" cy="50" rx="24" ry="22" fill="#fcd5b5" stroke="#d4a27f" stroke-width="1.5"/><circle cx="31" cy="47" r="4" fill="#1e293b"/><circle cx="49" cy="47" r="4" fill="#1e293b"/><circle cx="32" cy="46" r="1.4" fill="#fff"/><circle cx="50" cy="46" r="1.4" fill="#fff"/><circle cx="26" cy="56" r="4" fill="#fda4af" opacity=".7"/><circle cx="54" cy="56" r="4" fill="#fda4af" opacity=".7"/><path d="M32 59Q40 66 48 59" stroke="#9f1239" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="31" cy="47" r="8" fill="none" stroke="#475569" stroke-width="1.5"/><circle cx="49" cy="47" r="8" fill="none" stroke="#475569" stroke-width="1.5"/><path d="M39 47h2" stroke="#475569" stroke-width="1.5"/></svg>`;
+$('#krampus').innerHTML=KSVG;$('#elf').innerHTML=ESVG;
+let kT,eT;
+function ksay(t,ms){if(S.won)return;const b=$('#kbub');b.innerHTML='<b>Krampus.exe:</b> '+t;b.style.display='block';clearTimeout(kT);kT=setTimeout(()=>b.style.display='none',ms||Math.max(4500,t.length*65));tone(180,.08,'sawtooth',.03);tone(140,.1,'sawtooth',.03,.09)}
+function esay(t,ms){const b=$('#ebub');b.innerHTML='<b>Bit:</b> '+t;b.style.display='block';clearTimeout(eT);eT=setTimeout(()=>b.style.display='none',ms||Math.max(4500,t.length*60));tone(1200,.05,'sine',.03);tone(1500,.05,'sine',.03,.06)}
+function angry(){const k=$('#krampus');k.classList.remove('angry');void k.offsetWidth;k.classList.add('angry')}
+const KT=['Ho, ho, ¡NO! 😈 Este año los regalos me los quedo yo.','¿Elfos programadores? Ja. Programan en Scratch.','He cambiado todas las pilas de los juguetes por pilas gastadas.','Tic, tac... Papá Noel se está poniendo nervioso.','He hackeado el GPS del trineo. Ahora solo va a Albacete.','¿Sabíais que el turrón duro es obra mía? Muajaja.','Vuestro código tiene más bugs que adornos tiene el árbol.','Un villancico más y desinstalo la Navidad entera. 🎶🙉'];
+const ET=['¡Ánimo! Yo llevo tres turnos seguidos y sigo sonriendo... por fuera. 😅','Consejo de becario: leed TODO con calma. Krampus esconde las cosas a la vista.','Si os atascáis, el botón 💡 ayuda... pero Papá Noel cuenta los minutos.','¡Me encanta vuestro equipo! Bueno, me encanta cualquiera que no sea Krampus.'];
+$('#krampus').onclick=()=>{angry();ksay(rnd(KT))};$('#elf').onclick=()=>esay(rnd(ET));
+
+/* ---------- nieve ---------- */
+(()=>{const c=$('#snow'),x=c.getContext('2d');let W,Hh,f=[];const fit=()=>{W=c.width=innerWidth;Hh=c.height=innerHeight};fit();addEventListener('resize',fit);
+ for(let i=0;i<140;i++)f.push({x:Math.random()*W,y:Math.random()*Hh,r:Math.random()*2.6+.6,s:Math.random()*.8+.3,d:Math.random()*Math.PI*2});
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ (function a(){x.clearRect(0,0,W,Hh);x.fillStyle='rgba(255,255,255,.85)';x.beginPath();for(const p of f){p.y+=p.s;p.d+=.01;p.x+=Math.sin(p.d)*.4;if(p.y>Hh){p.y=-5;p.x=Math.random()*W}x.moveTo(p.x,p.y);x.arc(p.x,p.y,p.r,0,7)}x.fill();requestAnimationFrame(a)})()})();
+
+/* ---------- panel y modal ---------- */
+function openPanel(html,init){$('#pbox').innerHTML='<button class="close" title="Volver al mapa">✕</button>'+html;$('.close',$('#pbox')).onclick=closePanel;$('#panel').classList.add('open');sClick();if(init)init($('#pbox'))}
+function closePanel(){$('#panel').classList.remove('open');$('#pbox').innerHTML='';renderMap()}
+$('#panel').addEventListener('pointerdown',e=>{if(e.target.id==='panel')closePanel()});
+function modal(title,html,btns,init){$('#mbox').innerHTML=`<h3>${title}</h3>${html}<div class="mbtns"></div>`;const bx=$('.mbtns',$('#mbox'));(btns||[['Vale',null]]).forEach(([t,fn,keep,cls])=>{const b=document.createElement('button');b.className='btn '+(cls||'');b.textContent=t;b.onclick=()=>{const r=fn&&fn();if(!keep&&r!==false)closeModal()};bx.appendChild(b)});$('#modal').classList.add('open');if(init)init($('#mbox'))}
+function closeModal(){$('#modal').classList.remove('open')}
+const shake=el=>{el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')};
+const reward=(letter,code,extra='')=>`<div class="reward">🔑 Código <b style="display:inline;font-size:18px">${letter}</b> para el trineo:<b>${esc(code)}</b>${extra}</div>`;
+
+/* =====================================================================
+   TALLER 1 · LA LISTA (JSON)
+   ===================================================================== */
+const BROKEN=`{
+  "lista": "Niños buenos 2026",
+  "revisada_por": "Papá Noel",
+  "ninos": [
+    {"nombre": "Nerea", "bueno": true},
+    {"nombre": "Hugo", "bueno": false}
+    {"nombre": "Iván", "bueno": true},
+    {nombre: "Eva", "bueno": true},
+    {"nombre": 'Lucas', "bueno": false},
+    {"nombre": "Vera", "bueno": true},
+    {"nombre": "Enzo", "bueno": true},
+  ]
+}`;
+const KIDS=[['Nerea',true],['Hugo',false],['Iván',true],['Eva',true],['Lucas',false],['Vera',true],['Enzo',true]];
+function kidsHTML(){return '<div class="kids">'+KIDS.map(([n,g])=>`<span class="kid ${g?'g':'b'}">${g?'😇':'😈'} ${n}</span>`).join('')+'</div>'}
+function taller1(){
+  const solvedHTML=()=>`<p class="lead">✅ ¡La lista vuelve a funcionar! Papá Noel dice que <b>las iniciales de los niños buenos, en orden</b>, forman la contraseña de este taller.</p>${kidsHTML()}`;
+  openPanel(`<h2>📜 Taller de la Lista</h2><p class="lead">Krampus ha corrompido el archivo <span class="code">lista.json</span> y el sistema de Papá Noel no lo puede leer. Arreglad los errores de sintaxis <b>sin borrar a ningún niño ni cambiar si se ha portado bien</b>.</p>
+   <div id="t1">${S.json?solvedHTML():`<textarea id="jsonta" spellcheck="false"></textarea>
+   <div class="row" style="margin-top:10px"><button class="btn g" id="val">▶ Validar JSON</button><button class="btn ghost" id="rst">↺ Restaurar original</button></div><div class="msg" id="jm"></div>`}</div>`,
+  b=>{
+    if(S.json)return;
+    const ta=$('#jsonta',b);ta.value=localStorage.getItem('pn_json')||BROKEN;
+    ta.oninput=()=>{try{localStorage.setItem('pn_json',ta.value)}catch(e){}};
+    ta.onkeydown=e=>{if(e.key==='Tab'){e.preventDefault();const s=ta.selectionStart;ta.setRangeText('  ',s,ta.selectionEnd,'end')}};
+    $('#rst',b).onclick=()=>{ta.value=BROKEN;ta.oninput();sClick()};
+    $('#val',b).onclick=()=>{
+      const m=$('#jm',b);let data;
+      try{data=JSON.parse(ta.value)}catch(e){m.className='msg err';m.textContent='❌ SyntaxError: '+e.message;sBad();shake(ta);if(Math.random()<.5)ksay(rnd(['¡JSON roto, JSON roto! 🎶','Una coma. Solo hace falta UNA coma para fastidiar la Navidad. 😈','¿Comillas simples? Qué valientes.']));return}
+      const list=data&&Array.isArray(data.ninos)?data.ninos:null;
+      const okList=list&&list.length===KIDS.length&&list.every((k,i)=>k&&k.nombre===KIDS[i][0]&&k.bueno===KIDS[i][1]);
+      if(!okList){m.className='msg err';m.textContent='❌ El JSON es válido... ¡pero la lista no es la original! No borréis niños ni cambiéis quién ha sido bueno.';sBad();ksay('Jajaja, ¿borrando niños de la lista? Eso es más propio de mí. 😈');return}
+      S.json=true;save();sOk();sBell();$('#t1',b).innerHTML=solvedHTML();angry();ksay('¡¿Habéis arreglado mi JSON?! Bah, era el más fácil.');esay('¡Genial! Fijaos en los nombres en verde... ¿qué palabra forman sus primeras letras? ❄️');
+    };
+  });
+}
+
+/* =====================================================================
+   TALLER 2 · LA CINTA (bucle)
+   ===================================================================== */
+const GIFTS=['1','2','2','5'];
+function taller2(){
+  openPanel(`<h2>🎁 Taller de Empaquetado</h2><p class="lead">La cinta transportadora está atascada en un <b>bucle infinito</b>. Elegid la condición y el incremento correctos del <span class="code">for</span> para que se empaqueten <b>todos</b> los regalos, ni uno más ni uno menos.</p>
+  <div class="codebox"><span class="kw">const</span> regalos = [<span class="str">"1"</span>, <span class="str">"2"</span>, <span class="str">"2"</span>, <span class="str">"5"</span>];
+<span class="kw">for</span> (<span class="kw">let</span> i = 0; i <select id="cond"><option value="none">  ??  </option><option value="le">&lt;=</option><option value="gt">&gt;</option><option value="lt">&lt;</option><option value="ne">!==</option></select> regalos.length; <select id="upd"><option value="none">  ??  </option><option value="dec">i--</option><option value="zero">i = 0</option><option value="inc">i++</option><option value="two">i += 2</option></select>) {
+  <span class="fn">empaquetar</span>(regalos[i]);   <span class="cm">// mete el regalo en la caja</span>
+}</div>
+  <div class="row" style="margin-top:12px"><button class="btn g" id="run">▶ Ejecutar cinta</button></div>
+  <div class="belt" id="belt"><div class="box">📦</div><div class="smoke">💨🔥💨</div></div>
+  <div class="packed" id="packed"></div><div class="msg" id="bm"></div><div id="brew">${S.belt?reward('B','1225','<div style="font-size:13px;margin-top:6px">(¿Os suena la fecha? 🎄)</div>'):''}</div>`,
+  b=>{
+    let running=false;
+    $('#run',b).onclick=async()=>{
+      if(running)return;const c=$('#cond',b).value,u=$('#upd',b).value,m=$('#bm',b),belt=$('#belt',b),pk=$('#packed',b);
+      if(c==='none'||u==='none'){m.className='msg err';m.textContent='Elegid la condición y el incremento.';return}
+      running=true;$$('.gift',belt).forEach(g=>g.remove());belt.classList.remove('crazy');m.textContent='';pk.textContent='Empaquetado: ';
+      const cmp={le:(i,n)=>i<=n,gt:(i,n)=>i>n,lt:(i,n)=>i<n,ne:(i,n)=>i!==n}[c];
+      const up={dec:i=>i-1,zero:()=>0,inc:i=>i+1,two:i=>i+2}[u];
+      const out=[];let i=0,steps=0,err=null,inf=false;
+      while(cmp(i,GIFTS.length)){if(++steps>9){inf=true;break}const g=GIFTS[i];out.push(g);if(g===undefined){err=true;break}i=up(i)}
+      belt.classList.add('run');
+      for(const g of out){const el=document.createElement('div');el.className='gift';el.style.left='-50px';el.innerHTML='🎁<small>'+(g===undefined?'undefined':g)+'</small>';belt.appendChild(el);await new Promise(r=>setTimeout(r,60));el.style.left=(belt.clientWidth-90)+'px';tone(g===undefined?120:500+out.indexOf(g)*90,.08,'triangle',.05);await new Promise(r=>setTimeout(r,inf?220:720));
+        if(g===undefined){el.classList.add('bad');break}el.style.opacity='0';pk.textContent+=g+' '}
+      belt.classList.remove('run');
+      if(out.length===0){m.className='msg err';m.textContent='😴 La cinta ni se ha movido: la condición es falsa desde el principio (i = 0).';sBad()}
+      else if(inf){belt.classList.add('crazy');for(let k=0;k<6;k++)tone(90+k*20,.15,'sawtooth',.05,k*.1);m.className='msg err';m.textContent='🔥 ¡BUCLE INFINITO! La cinta se ha desbocado. (Pulsad Ctrl+C mentalmente)';setTimeout(()=>belt.classList.remove('crazy'),2500);angry();ksay('¡Eso, eso! ¡Más vueltas! Me encantan los bucles infinitos. 🌀')}
+      else if(err){sBad();m.className='msg err';m.textContent='💥 TypeError: no se puede empaquetar undefined (regalos['+(i)+'] no existe).';ksay('¡Un regalo «undefined»! El niño que lo reciba va a flipar. 😂')}
+      else if(out.join('')!=='1225'){sBad();m.className='msg err';m.textContent='🤔 La cinta ha parado, pero faltan regalos por empaquetar.'}
+      else{m.className='msg ok';m.textContent='✅ ¡Cinta reparada! Todos los regalos empaquetados.';if(!S.belt){S.belt=true;save()}sOk();sBell();$('#brew',b).innerHTML=reward('B','1225','<div style="font-size:13px;margin-top:6px">(¿Os suena la fecha? 🎄)</div>');angry();ksay('¡Mi precioso bucle infinito! 😭');}
+      running=false};
+  });
+}
+
+/* =====================================================================
+   TALLER 3 · LAS LUCES (binario)
+   ===================================================================== */
+const ROUNDS=[{t:'<b>25</b> (el día de Navidad)',v:25},{t:'<b>0x0C</b> (los meses que tarda Papá Noel en volver)',v:12},{t:'el código ASCII de la letra <b>\'N\'</b> (de Navidad)',v:78}];
+const BC=['#ef4444','#facc15','#22c55e','#3b82f6','#ef4444','#facc15','#22c55e','#3b82f6'];
+function taller3(){
+  let bits=[0,0,0,0,0,0,0,0];
+  const treeHTML=()=>`<div class="tree"><div class="star ${S.lights>=3?'on':''}">⭐</div>${[0,1,2].map(i=>`<div class="tier ${S.lights>i?'on':''}" style="border-left-width:${40+i*30}px;border-right-width:${40+i*30}px;border-bottom-width:${45+i*6}px"></div>`).join('')}<div class="trunk"></div></div>`;
+  const body=()=>S.lights>=3?`${treeHTML()}<p class="lead" style="text-align:center">✨ ¡El árbol vuelve a brillar! En la estrella aparece un mensaje:</p>${reward('C','ESTRELLA')}`:
+   `${treeHTML()}<div class="rounds">${ROUNDS.map((_,i)=>`<i class="${S.lights>i?'on':''}"></i>`).join('')}</div>
+   <div class="target">Encended las luces para formar en binario: ${ROUNDS[S.lights].t}</div>
+   <div class="bulbs">${bits.map((b,i)=>`<div class="bulb"><button data-i="${i}" style="--bc:${BC[i]}" aria-label="bit ${7-i}"></button><span>${128>>i}</span></div>`).join('')}</div>
+   <div class="row" style="justify-content:center;margin-top:16px"><button class="btn g" id="test">💡 Probar luces</button></div><div class="msg" id="lm" style="text-align:center"></div>`;
+  openPanel(`<h2>💡 Taller de Luces</h2><p class="lead">Krampus ha apagado el árbol de la fábrica. Las 8 bombillas forman un <b>byte</b>: cada una vale lo que pone debajo. Encended las correctas en cada ronda.</p><div id="t3">${body()}</div>`,
+  b=>{
+    const wire=()=>{const t=$('#t3',b);t.innerHTML=body();if(S.lights>=3)return;bits=[0,0,0,0,0,0,0,0];
+      $$('.bulb button',t).forEach(btn=>btn.onclick=()=>{const i=+btn.dataset.i;bits[i]^=1;btn.classList.toggle('on',!!bits[i]);tone(bits[i]?600+i*60:300,.05,'sine',.04)});
+      $('#test',t).onclick=()=>{const v=bits.reduce((a,b2,i)=>a+(b2?128>>i:0),0),m=$('#lm',t);
+        if(v===ROUNDS[S.lights].v){S.lights++;save();sOk();if(S.lights>=3){sBell();angry();ksay('¡NOOO! ¡Mis ojos! ¡Demasiada luz navideña! 😵');esay('¡Mirad la estrella! ⭐')}else esay(rnd(['¡Bien! ¡Siguiente ronda!','¡Eso es! El árbol ya brilla un poco más.']));setTimeout(wire,500)}
+        else{sBad();m.className='msg err';m.textContent='❌ Eso no es. Repasad el valor de cada bombilla.';shake($('.bulbs',t));if(Math.random()<.4)ksay('Pistas: 1 + 1 = 10. De nada. 😈')}}};
+    wire();
+  });
+}
+
+/* =====================================================================
+   TALLER 4 · EL MENSAJE INTERCEPTADO (César)
+   ===================================================================== */
+const CIPHER='LS JVKPNV K LZ JVTLAH. LS YLUV THZ YHWPKV KLS AYPULV. MPYTHKV: BU LSMV PUMPSAYHKV';
+const shiftTxt=(s,k)=>s.replace(/[A-Z]/g,c=>String.fromCharCode((c.charCodeAt(0)-65-k+260)%26+65));
+function taller4(){
+  openPanel(`<h2>🔐 Centro de Comunicaciones</h2><p class="lead">Un elfo infiltrado en la red de Krampus nos ha enviado un mensaje, pero va <b>cifrado con César</b>. Girad la rueda hasta que el texto tenga sentido.</p>
+  <div class="cipher">${CIPHER}</div>
+  <div class="wheel"><span>Desplazamiento</span><input type="range" id="k" min="0" max="25" value="0"><b id="kv">0</b></div>
+  <div class="abc"><div><span>${'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').join('</span><span>')}</span></div><div class="t" id="abct"></div></div>
+  <p style="margin:14px 0 6px;color:#b9c6ea">Mensaje descifrado:</p><div class="cipher dec" id="dec"></div>`,
+  b=>{const r=$('#k',b);const up=()=>{const k=+r.value;$('#kv',b).textContent=k;$('#dec',b).textContent=shiftTxt(CIPHER,k);
+      $('#abct',b).innerHTML='<span>'+'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(c=>shiftTxt(c,k)).join('</span><span>')+'</span>';
+      if(k===7&&!S.cipher){S.cipher=true;save();sOk();esay('¡Lo tenéis! Ese elfo infiltrado se merece un aumento. 🕵️');angry();ksay('¡¿Quién ha sido el chivato?! ¡Lo voy a dejar sin turrón!')}else tone(400+k*20,.03,'square',.02)};
+    r.oninput=up;up()});
+}
+
+/* =====================================================================
+   TRINEO
+   ===================================================================== */
+const SLOCKS=[{k:'A',ic:'📜',n:'Código de la Lista',s:'Taller de la Lista'},{k:'B',ic:'🎁',n:'Código de la Cinta',s:'Taller de Empaquetado'},{k:'C',ic:'💡',n:'Código de las Luces',s:'Taller de Luces'},{k:'D',ic:'🔐',n:'Código del Mensaje',s:'Centro de Comunicaciones'}];
+function trineo(){
+  const body=()=>`<div class="locks">${SLOCKS.map(l=>`<div class="lock ${S[l.k]?'ok':''}" data-k="${l.k}"><span class="l">${S[l.k]?'🔓':'🔒'}</span><span class="n">${l.ic} ${l.n}<small>${l.s}</small></span>${S[l.k]?'<b style="color:#4ade80">✔ Correcto</b>':'<input class="inp" placeholder="código" autocomplete="off"><button class="btn g">Probar</button>'}</div>`).join('')}</div>
+   <div class="msg" id="sm"></div>${SLOCKS.every(l=>S[l.k])?'<div class="row" style="justify-content:center;margin-top:16px"><button class="btn" id="launch" style="font-size:20px;padding:16px 30px">🚀 ¡DESPEGAR!</button></div>':''}`;
+  openPanel(`<h2>🛷 Hangar del Trineo</h2><p class="lead">El ordenador de a bordo está bloqueado con <b>cuatro códigos</b>, uno por cada taller. Introducidlos todos para despegar.</p><div id="tr">${body()}</div>`,
+  b=>{const wire=()=>{const t=$('#tr',b);t.innerHTML=body();
+      $$('.lock',t).forEach(row=>{const k=row.dataset.k,inp=$('input',row),btn=$('button',row);if(!inp)return;
+        const go=()=>{const v=inp.value,m=$('#sm',t);if(!norm(v))return;
+          if(chk(v,H[k])){S[k]=true;save();sOk();if(SLOCKS.every(l=>S[l.k])){sBell();ksay('¡No, no, NO! ¡El trineo no puede despegar! 😱',7000)}else{angry();ksay(rnd(['¡Grrr! Un candado menos...','Bah, aún os quedan candados. 😤'])) }wire()}
+          else{sBad();shake(row);m.className='msg err';m.textContent='❌ Código incorrecto para «'+SLOCKS.find(l=>l.k===k).n+'»';if(k==='A'&&norm(v).length>5)m.textContent+=' (solo la palabra, sin frases)';if(Math.random()<.5)ksay(rnd(['¡Incorrecto! Ese trineo no se mueve ni con gasolina. 😂','Error. ¿Seguro que sois de DAM?']))}};
+        btn.onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go()}});
+      const L=$('#launch',t);if(L)L.onclick=launch};
+    wire()});
+}
+function launch(){closePanel();const f=$('#fly');f.style.display='block';const sl=$('.sl',f);sl.style.animation='none';void sl.offsetWidth;sl.style.animation='';
+  sWin();for(let i=0;i<10;i++)setTimeout(sBell,i*300);ksay('¡NOOOOOOOO! ¡Mi plan perfecto! 💀',3500);setTimeout(()=>$('#krampus').classList.add('gone'),1500);
+  setTimeout(()=>{f.style.display='none';win()},4300)}
+
+/* =====================================================================
+   FINAL, PISTAS, PROFESOR
+   ===================================================================== */
+const finalCode=(team,T,hn)=>'NAV-'+T.toString(36).toUpperCase()+'-'+hn+'-'+h('pn|'+norm(team)+'|'+T+'|'+hn).slice(0,4).toUpperCase();
+function win(){if(!S.won){S.end=elapsed();S.won=true;save()}$('#krampus').style.display='none';$('#kbub').style.display='none';confetti();showWin()}
+function showWin(){const code=finalCode(S.team,S.end,S.hints);
+  modal('🎉 ¡NAVIDAD SALVADA!',`<div style="text-align:center"><div style="font-size:54px">🛷🎁🎄</div><p>El trineo surca el cielo y Krampus.exe ha sido desinstalado. Papá Noel os nombra <b>elfos honoríficos</b> del Polo Norte.</p>
+   <p>Equipo: <b>${esc(S.team)}</b><br>Tiempo: <b>${fmt(S.end)}</b> ${S.hints?`(con ${S.hints} pista${S.hints>1?'s':''}, +${S.hints*2} min)`:'(¡sin pistas!)'}${S.end>LIMIT?'<br><span style="color:#fb7185">Fuera de tiempo</span>':''}</p>
+   <p>Código para entregar al profe:</p><div class="final">${code}</div></div>`,[['Copiar código',()=>{navigator.clipboard&&navigator.clipboard.writeText(code);return false},true,'ghost'],['Cerrar',null,false,'g']])}
+function confetti(){const em=['🎁','⭐','❄️','🎄','🔔','🍪','🦌'];for(let i=0;i<70;i++){const c=document.createElement('div');c.className='confetti';c.textContent=rnd(em);c.style.left=Math.random()*100+'vw';c.style.animationDuration=(2.5+Math.random()*3)+'s';c.style.animationDelay=Math.random()*1.5+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),7000)}}
+
+function hintText(){
+  if(!S.json)return 'Taller de la Lista: el JSON tiene <b>4 errores</b>. Buscad: una coma que falta entre dos objetos, una clave sin comillas, unas comillas simples y una coma de más antes del <code>]</code>. El mensaje de error os dice la posición.';
+  if(!S.A)return 'Código A: coged la <b>primera letra</b> de cada niño en verde (bueno), en el orden de la lista. Forman una palabra muy navideña.';
+  if(!S.belt)return 'Taller de Empaquetado: el array tiene 4 elementos (posiciones 0 a 3). La condición debe parar <b>antes</b> de llegar a <code>length</code>, y el índice debe ir <b>sumando de uno en uno</b>.';
+  if(!S.B)return 'Código B: son los números de los regalos empaquetados, en orden y todo junto.';
+  if(S.lights<3)return 'Taller de Luces: las bombillas valen 128, 64, 32, 16, 8, 4, 2 y 1. Encended las que sumen el número pedido. 0x0C en hexadecimal es 12, y la \'N\' mayúscula en ASCII es 78.';
+  if(!S.C)return 'Código C: es la palabra que aparece en la estrella del árbol.';
+  if(!S.cipher)return 'Centro de Comunicaciones: moved la rueda hasta que la primera palabra sea <b>EL</b>. Pista: L → E son 7 posiciones.';
+  if(!S.D)return 'Código D: el mensaje descifrado dice cuál es. Es el nombre de un reno.';
+  return 'Ya tenéis los cuatro códigos: id al <b>Hangar del Trineo</b>, introducidlos y pulsad DESPEGAR.';
+}
+$('#hint').onclick=()=>{if(S.won)return;modal('💡 ¿Pedir una pista?',`Cada pista <b>suma ${PENALTY/60} minutos</b> a vuestro tiempo. Llevais ${S.hints}.`,[['Mejor no',null,false,'ghost'],['Sí, una pista',()=>{S.hints++;S.pen+=PENALTY;save();setTimeout(()=>modal('💡 Pista de Bit',hintText()),60);ksay('¿Pidiendo ayuda? +2 minutos para mí. 😈')},false,'g']])};
+
+function profe(){modal('🎓 Modo profesor','<input id="ppw" class="inp" type="password" placeholder="Contraseña" style="width:100%"><div id="pe" class="msg err"></div>',[['Cancelar',null,false,'ghost'],['Entrar',()=>{const v=$('#ppw').value;if(!chk(v,H.profe)){$('#pe').textContent='Contraseña incorrecta';sBad();return false}setTimeout(()=>panelProfe(norm(v)),40)},false,'g']],m=>{const i=$('#ppw',m);i.focus();i.onkeydown=e=>{if(e.key==='Enter')$$('.mbtns button',m)[1].click()}})}
+let resetArm=false;
+function panelProfe(pw){let sol='';try{sol=decrypt(SOL,pw)}catch(e){}
+  modal('🎓 Panel del profesor',`<b>Soluciones</b><div class="sol">${esc(sol)}</div><p style="margin:14px 0 6px"><b>Verificar código de un equipo</b></p><div class="row"><input id="vt" class="inp" placeholder="Equipo"><input id="vc" class="inp" placeholder="NAV-..."></div><div id="vr" class="msg"></div><p style="font-size:13px;color:#b9c6ea">Partida en este navegador: ${S.team?esc(S.team)+' · '+fmt(elapsed())+' · '+S.hints+' pistas':'ninguna'}</p>`,
+  [['Verificar',()=>{const t=$('#vt').value,c=$('#vc').value.trim().toUpperCase(),p=c.split('-'),r=$('#vr');if(p.length!==4||p[0]!=='NAV'){r.className='msg err';r.textContent='Formato no válido';return false}const T=parseInt(p[1],36),hn=+p[2];
+     if(finalCode(t,T,hn)===c){r.className='msg ok';r.textContent='✅ Válido · '+fmt(T)+' · '+hn+' pistas'+(T>LIMIT?' · fuera de tiempo':'')}else{r.className='msg err';r.textContent='❌ No válido para ese equipo'}return false},true,'g'],
+   ['+5 min',()=>{if(S.team&&!S.won){S.pen-=300;save();tick()}return false},true,'ghost'],
+   ['Reiniciar partida',()=>{if(!resetArm){resetArm=true;$('#vr').className='msg err';$('#vr').textContent='Pulsa otra vez para borrar el progreso.';setTimeout(()=>resetArm=false,4000);return false}try{localStorage.removeItem(KEY);localStorage.removeItem('pn_json')}catch(e){}location.reload()},true,'ghost'],['Cerrar',null,false]])}
+$('#prof').onclick=profe;$('#plink').onclick=e=>{e.preventDefault();profe()};
+
+/* ---------- mapa ---------- */
+const STATIONS=[
+ {id:1,ic:'📜',t:'Taller de la Lista',d:'La lista de niños buenos está corrupta y nadie la puede abrir.',done:()=>S.json,open:taller1},
+ {id:2,ic:'🎁',t:'Taller de Empaquetado',d:'La cinta transportadora da vueltas sin parar. Huele a quemado.',done:()=>S.belt,open:taller2},
+ {id:3,ic:'💡',t:'Taller de Luces',d:'El árbol de la fábrica está apagado. Sin luz, los renos no ven.',done:()=>S.lights>=3,open:taller3},
+ {id:4,ic:'🔐',t:'Centro de Comunicaciones',d:'Ha llegado un mensaje cifrado de un elfo infiltrado.',done:()=>S.cipher,open:taller4},
+];
+function renderMap(){
+  const n=['A','B','C','D'].filter(k=>S[k]).length;
+  $('#map').innerHTML=`<div class="maphead"><h2>Mapa de la fábrica</h2><p>Visitad los talleres, conseguid los códigos y llevadlos al trineo.</p><div class="prog">${['A','B','C','D'].map(k=>`<span class="${S[k]?'on':''}">${S[k]?'🔑':'🔒'} ${k}</span>`).join('')}</div></div>`+
+   STATIONS.map(s=>`<button class="st ${s.done()?'done':''}" data-id="${s.id}"><div class="ic">${s.ic}</div><h3>${s.t}</h3><p>${s.d}</p><div class="stat">${s.done()?'✔ REPARADO':'⚠ AVERIADO'}</div></button>`).join('')+
+   `<button class="st sleigh" data-id="5"><div class="ic">🛷</div><div><h3>Hangar del Trineo</h3><p>Bloqueado por Krampus.exe con cuatro candados. Códigos introducidos: <b>${n}/4</b></p><div class="stat">${S.won?'✔ DESPEGADO':'⚠ BLOQUEADO'}</div></div></button>`;
+  $$('.st',$('#map')).forEach(b=>b.onclick=()=>{const id=+b.dataset.id;if(id===5)trineo();else STATIONS[id-1].open()});
+}
+function tick(){if(!S.team)return;const rem=LIMIT-elapsed(),t=$('#timer');t.className='pill';
+  if(S.won)t.textContent='✔ '+fmt(S.end);else if(rem>=0){t.textContent='⏱ '+fmt(rem);if(rem<300)t.className='pill low'}else t.textContent='⏱ +'+fmt(-rem);
+  if(!S.won&&rem<=0&&!S.timeout){S.timeout=true;save();sBad();modal('⏰ ¡Medianoche!','Krampus ha empezado a cambiar los regalos por carbón... pero aún podéis terminar la misión. Vuestro tiempo quedará marcado como <i>fuera de tiempo</i>.',[['¡Seguimos!',null,false,'g']]);ksay('¡Medianoche! Carbón para todos. 😈')}}
+$('#music').onclick=()=>{musicOn=!musicOn;$('#music').textContent=musicOn?'🔊 Música':'🔇 Música';clearTimeout(musicT);if(musicOn)playSong()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#modal').classList.contains('open'))closeModal();else if($('#panel').classList.contains('open'))closePanel()}});
+
+function startGame(){
+  $('#intro').style.display='none';$('#game').style.display='flex';$('#teamlbl').textContent=S.team;renderMap();tick();setInterval(tick,1000);
+  (function loop(){setTimeout(()=>{if(!S.won&&!$('#panel').classList.contains('open'))ksay(rnd(KT));loop()},50000+Math.random()*40000)})();
+  if(S.won){$('#krampus').style.display='none';setTimeout(showWin,300)}
+}
+$('#go').onclick=()=>{const t=$('#team').value.trim();if(!t){shake($('#team'));$('#team').focus();return}
+  S={...DEF,team:t,start:Date.now()};try{localStorage.removeItem('pn_json')}catch(e){}save();sBell();startGame();
+  setTimeout(()=>esay('¡Hola! Soy <b>Bit</b>, el elfo becario. 🧝 Haced clic en los talleres del mapa para repararlos. ¡Cada uno os dará un código para el trineo!',9000),700);
+  setTimeout(()=>{angry();ksay('¿Unos alumnos de DAM? ¿Ese es vuestro plan? 😂 Tenéis 45 minutos antes de que me quede con todos los regalos.',9000)},5500)};
+$('#team').onkeydown=e=>{if(e.key==='Enter')$('#go').click()};
+if(S.team){startGame();if(!S.won)setTimeout(()=>ksay('Vaya, habéis vuelto. Yo no me he ido a ningún sitio. 😈'),800)}
+</script>
+</body>
+</html>
